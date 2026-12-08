@@ -1,272 +1,95 @@
-document.addEventListener('DOMContentLoaded', () => {
-    // --- 1. ЭФФЕКТ СВЕЧЕНИЯ И НАВИГАЦИЯ SPA ---
-    const glow = document.querySelector('.cursor-glow');
-    document.addEventListener('mousemove', (e) => {
-        requestAnimationFrame(() => {
-            glow.style.left = `${e.clientX}px`; glow.style.top = `${e.clientY}px`;
-        });
-    });
+const ICONS={
+  notes:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+  star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
+  archive:'<rect x="3.5" y="5" width="17" height="4" rx="1.5"/><path d="M5.5 9v10.5h13V9M9 13h6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>',
+  sort:'<path d="M4 7h14M4 12h10M4 17h6M19 5v14m0 0-3-3m3 3 3-3"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  download:'<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  checklist:'<path d="m4 6 1.5 1.5L8 5M11 6h9M4 13l1.5 1.5L8 12m3 1h9M4 20h4m3 0h9"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  trash:'<path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'
+};
+document.querySelectorAll('[data-icon]').forEach(el=>{const name=el.dataset.icon;el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]||''}</svg>`;});
 
-    const navLinks = document.querySelectorAll('.nav-links li');
-    const sections = document.querySelectorAll('.view-section');
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            navLinks.forEach(l => l.classList.remove('active'));
-            link.classList.add('active');
-            sections.forEach(sec => {
-                if(sec.id === link.dataset.target) { sec.classList.remove('hidden'); sec.classList.add('active'); } 
-                else { sec.classList.add('hidden'); sec.classList.remove('active'); }
-            });
-        });
-    });
+const STORAGE_KEY='list-notes-v1';
+const COLORS=['#8eaa80','#d2a173','#7d9bab','#b28eaa','#8d9a76','#d18d79'];
+const stamp=days=>new Date(Date.now()-days*864e5).toISOString();
+const starterNotes=[
+ {id:'n-1',title:'Тихое утро — маленький ритуал',folder:'Личное',favorite:true,archived:false,createdAt:stamp(0),updatedAt:stamp(0),tags:['ритуалы','для себя'],body:'<p>Мне не нужно сразу знать, как пройдёт весь день. Достаточно начать с одного спокойного часа — без спешки, без новостей, без списка чужих ожиданий.</p><h2>Моё утро</h2><ul><li>Открыть окно и впустить свежий воздух</li><li>Сварить кофе, пока город только просыпается</li><li>Записать три мысли, которые хочется сохранить</li></ul><blockquote>Пусть день начинается не с того, что от меня хотят, а с того, что для меня важно.</blockquote><p>Небольшая пауза — тоже продуктивность. Особенно если она помогает вернуться к себе.</p>'},
+ {id:'n-2',title:'Идеи для нового проекта',folder:'Работа',favorite:false,archived:false,createdAt:stamp(1),updatedAt:stamp(1),tags:['идеи','продукт'],body:'<p>Собрал сюда мысли, которые хочется проверить, прежде чем они затеряются в переписках.</p><h2>Первый набросок</h2><ul><li>Начать с одной понятной задачи, а не с огромной платформы</li><li>Сделать интерфейс тихим и быстрым — пусть ничто не отвлекает от работы</li><li>Спросить у пяти людей, как они решают это сегодня</li></ul><p>Следующий шаг: собрать короткий прототип и показать его команде.</p>'},
+ {id:'n-3',title:'План на эту неделю',folder:'Планирование',favorite:false,archived:false,createdAt:stamp(2),updatedAt:stamp(2),tags:['неделя'],body:'<p>Меньше переключений, больше внимания тому, что действительно двигает дела вперёд.</p><h2>Главное</h2><ul><li>Закончить черновик презентации</li><li>Выделить вечер без экранов</li><li>Разобрать заметки и закрыть мелкие хвосты</li></ul><p><strong>Ориентир недели:</strong> оставлять в календаре пространство для неожиданного.</p>'},
+ {id:'n-4',title:'Фразы, которые хочется помнить',folder:'Личное',favorite:true,archived:false,createdAt:stamp(4),updatedAt:stamp(4),tags:['цитаты'],body:'<blockquote>Ясность приходит не от того, что мы всё предусмотрели, а от того, что спокойно выбираем следующий шаг.</blockquote><p>Не нужно торопить хорошие вещи. Нужно дать им место.</p><p>Заметка себе: идеи любят тишину и свободное поле вокруг.</p>'},
+ {id:'n-5',title:'Список мест на выходные',folder:'Идеи',favorite:false,archived:false,createdAt:stamp(6),updatedAt:stamp(6),tags:['выходные','вдохновение'],body:'<p>Несколько мест, где можно выдохнуть, побродить и немного сменить картинку.</p><ul><li>Книжный магазин на тихой улице</li><li>Новая кофейня с большим окном</li><li>Длинный маршрут вдоль воды — без точного плана</li></ul>'},
+ {id:'n-6',title:'Книги, к которым вернусь',folder:'Идеи',favorite:false,archived:false,createdAt:stamp(12),updatedAt:stamp(12),tags:['книги'],body:'<p>Список для тех дней, когда хочется хорошей истории или свежего взгляда на привычные вещи.</p><ul><li>Эссе о внимании и цифровой тишине</li><li>Что-нибудь короткое и светлое перед сном</li><li>Одна книга, которую давно советовали близкие</li></ul>'}
+];
+let state=loadState();
+let activeId=state.notes.find(n=>!n.archived)?.id||null;
+let currentView='all';
+let currentFolder=null;
+let searchTerm='';
+let sortNewest=true;
+let saveTimer;
+let toastTimer;
+let activeNote=null;
+const $=s=>document.querySelector(s);
+const noteList=$('#noteList'),titleInput=$('#titleInput'),bodyEditor=$('#bodyEditor');
 
-    // --- 2. НАСТРОЙКИ (Сохранение цвета и шума) ---
-    const colorBtns = document.querySelectorAll('.color-btn');
-    const noiseToggle = document.getElementById('toggle-noise');
-    const savedColor = localStorage.getItem('nexus_color') || '#ff007f';
-    const savedNoise = localStorage.getItem('nexus_noise') !== 'false';
-    
-    document.documentElement.style.setProperty('--accent', savedColor);
-    if(!savedNoise) document.body.classList.add('no-noise');
-    noiseToggle.checked = savedNoise;
+function loadState(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(saved&&Array.isArray(saved.notes))return{notes:saved.notes,folders:Array.isArray(saved.folders)?saved.folders:defaultFolders()};}catch(e){console.warn('Не удалось прочитать сохранённые заметки',e);}return{notes:starterNotes,folders:defaultFolders()};}
+function defaultFolders(){return[{name:'Личное',color:'#8eaa80'},{name:'Работа',color:'#d2a173'},{name:'Планирование',color:'#7d9bab'},{name:'Идеи',color:'#b28eaa'}];}
+function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){showToast('Не удалось сохранить. Проверьте свободное место в браузере.');}}
+function esc(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function plain(html=''){const d=document.createElement('div');d.innerHTML=html;return(d.textContent||'').replace(/\s+/g,' ').trim();}
+function words(text){return (text.trim().match(/[\p{L}\p{N}]+(?:[’'\-][\p{L}\p{N}]+)*/gu)||[]).length;}
+function fmtDate(iso){const d=new Date(iso);if(Number.isNaN(d.getTime()))return'';const now=new Date();if(d.toDateString()===now.toDateString())return'Сегодня';const days=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);if(days===1)return'Вчера';return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(d).replace('.','');}
+function fmtFull(iso){const d=new Date(iso);return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(d);}
+function folderFor(name){return state.folders.find(f=>f.name===name)||{name:name||'Личное',color:'#8eaa80'};}
+function visibleNotes(){let list=state.notes.filter(n=>{if(currentView==='archive')return n.archived;if(n.archived)return false;if(currentView==='favorites'&&!n.favorite)return false;if(currentView==='folder'&&n.folder!==currentFolder)return false;const q=searchTerm.toLocaleLowerCase('ru');return!q||(`${n.title} ${plain(n.body)} ${(n.tags||[]).join(' ')} ${n.folder}`).toLocaleLowerCase('ru').includes(q);});return list.sort((a,b)=>sortNewest?new Date(b.updatedAt)-new Date(a.updatedAt):new Date(a.updatedAt)-new Date(b.updatedAt));}
+function countWordLabel(count){return `${count} ${count%10===1&&count%100!==11?'слово':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'слова':'слов'}`;}
+function renderFolders(){const nav=$('#folderNav');nav.innerHTML=state.folders.map(f=>{const count=state.notes.filter(n=>!n.archived&&n.folder===f.name).length;return`<button class="folder-item ${currentView==='folder'&&currentFolder===f.name?'active':''}" data-folder="${esc(f.name)}" type="button"><i class="folder-swatch" style="--folder-color:${esc(f.color)}"></i><span>${esc(f.name)}</span><span class="folder-count">${count}</span></button>`;}).join('');nav.querySelectorAll('[data-folder]').forEach(b=>b.addEventListener('click',()=>{currentView='folder';currentFolder=b.dataset.folder;searchTerm='';$('#searchInput').value='';activeNote=null;activeId=null;setView();closeMobileMenu();}));}
+function renderCounts(){$('#allCount').textContent=state.notes.filter(n=>!n.archived).length;$('#favoriteCount').textContent=state.notes.filter(n=>n.favorite&&!n.archived).length;$('#archiveCount').textContent=state.notes.filter(n=>n.archived).length;}
+function setView(){document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===currentView));const titles={all:['ВАША БИБЛИОТЕКА','Все заметки','Всё важное — в одном месте.'],favorites:['ВАША БИБЛИОТЕКА','Избранное','Заметки, к которым хочется вернуться.'],archive:['ВАША БИБЛИОТЕКА','Архив','Здесь хранятся заметки вне вашего потока.'],folder:['ВАША ПАПКА',currentFolder||'Личное','Заметки, собранные в одном месте.']};const v=titles[currentView]||titles.all;$('#listEyebrow').textContent=v[0];$('#listTitle').textContent=v[1];$('#listSubtitle').textContent=v[2];$('#breadcrumbFolder').textContent=currentView==='folder'?currentFolder:'Личные заметки';renderFolders();renderCounts();renderList();}
+function renderList(){const notes=visibleNotes();const count=notes.length;$('#resultCount').textContent=countWordLabel(count).replace('слово','заметка').replace('слова','заметки').replace('слов','заметок');if(!count){noteList.innerHTML=`<div class="empty-state"><span class="empty-illustration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span><strong>${searchTerm?'Ничего не найдено':'Пока здесь пусто'}</strong><p>${searchTerm?'Попробуйте изменить запрос или выбрать другую папку.':'Создайте заметку, чтобы сохранить первую мысль.'}</p></div>`;if(!activeNote)showBlankEditor();return;}
+ noteList.innerHTML=notes.map(n=>{const folder=folderFor(n.folder),preview=plain(n.body)||'Здесь пока нет текста — добавьте первую мысль.';return`<button class="note-card ${n.id===activeId?'selected':''}" data-note="${esc(n.id)}" type="button" role="listitem"><span class="note-card-top"><span class="note-card-title">${esc(n.title||'Без названия')}</span>${n.favorite?'<span class="mini-star" aria-label="В избранном">★</span>':''}<span class="note-date">${esc(fmtDate(n.updatedAt))}</span></span><span class="note-preview">${esc(preview)}</span><span class="note-card-foot"><span class="note-folder-label"><i class="folder-swatch" style="--folder-color:${esc(folder.color)}"></i>${esc(n.folder||'Личное')}</span><span class="note-card-words">${words(preview)} сл.</span></span></button>`;}).join('');noteList.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',()=>selectNote(b.dataset.note)));if(!notes.some(n=>n.id===activeId)&&!activeNote)selectNote(notes[0].id);else if(notes.some(n=>n.id===activeId))noteList.querySelector(`[data-note="${CSS.escape(activeId)}"]`)?.classList.add('selected');}
+function updateEditorMeta(note){const folder=folderFor(note.folder);$('#breadcrumbCurrent').textContent=note.title||'Без названия';$('#docFolder').textContent=note.folder||'Личное';$('#docFolder').parentElement.style.background=`color-mix(in srgb, ${folder.color} 13%, white)`;$('#docFolder').parentElement.style.color=folder.color;$('#updatedAt').textContent=`Обновлено ${fmtDate(note.updatedAt).toLocaleLowerCase('ru')}`;$('#createdAt').textContent=`Создано ${fmtFull(note.createdAt)}`;$('#wordCount').textContent=countWordLabel(words(plain(note.body)));$('#favoriteButton').classList.toggle('is-favorite',!!note.favorite);$('#favoriteButton').title=note.favorite?'Убрать из избранного':'В избранное';$('#archiveButton').title=note.archived?'Вернуть из архива':'В архив';$('#tagRow').innerHTML=(note.tags||[]).map(t=>`<span class="tag-chip"># ${esc(t)}</span>`).join('');$('#document').classList.toggle('archived-document',!!note.archived);}
+function selectNote(id){const note=state.notes.find(n=>n.id===id);if(!note)return;activeId=id;activeNote=note;titleInput.value=note.title||'';bodyEditor.innerHTML=note.body||'';$('#document').style.display='flex';$('#editorScroll').scrollTop=0;updateEditorMeta(note);$('#saveState').textContent='Сохранено';renderList();closeMobileMenu();}
+function showBlankEditor(){activeId=null;activeNote=null;titleInput.value='';bodyEditor.innerHTML='';$('#document').style.display='flex';$('#breadcrumbCurrent').textContent='Новая заметка';$('#docFolder').textContent='Личное';$('#updatedAt').textContent='';$('#createdAt').textContent='';$('#wordCount').textContent='0 слов';$('#tagRow').innerHTML='';$('#favoriteButton').classList.remove('is-favorite');$('#saveState').textContent='';}
+function render(){renderCounts();renderFolders();renderList();if(activeId&&state.notes.some(n=>n.id===activeId))selectNote(activeId);else if(!activeNote){const first=visibleNotes()[0];if(first)selectNote(first.id);else showBlankEditor();}}
+function createNote(){const folder=currentView==='folder'?currentFolder:'Личное';const now=new Date().toISOString();const note={id:`n-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,title:'',folder,favorite:false,archived:false,createdAt:now,updatedAt:now,tags:[],body:''};state.notes.unshift(note);activeId=note.id;activeNote=note;persist();currentView='all';currentFolder=null;setView();selectNote(note.id);titleInput.focus();closeMobileMenu();}
+function scheduleSave(){if(!activeNote){createNote();return;}$('#saveState').textContent='Сохранение…';clearTimeout(saveTimer);saveTimer=setTimeout(saveEditor,280);}
+function saveEditor(){if(!activeNote)return;const now=new Date().toISOString();activeNote.title=titleInput.value.trimStart();activeNote.body=sanitizeEditorHtml(bodyEditor.innerHTML);activeNote.updatedAt=now;persist();$('#saveState').textContent='Сохранено';updateEditorMeta(activeNote);renderList();renderCounts();}
+function sanitizeEditorHtml(html){const box=document.createElement('div');box.innerHTML=html;const allowed=new Set(['P','BR','STRONG','B','EM','I','U','S','H2','H3','UL','OL','LI','BLOCKQUOTE','A','INPUT','DIV']);function clean(parent){[...parent.children].forEach(el=>{if(!allowed.has(el.tagName)){el.replaceWith(...el.childNodes);return;}[...el.attributes].forEach(a=>{if(el.tagName==='A'&&a.name==='href'){if(!/^(https?:|mailto:)/i.test(a.value))el.removeAttribute('href');}else if(el.tagName==='INPUT'&&a.name==='type'&&a.value==='checkbox'){}else if(el.tagName==='INPUT'&&a.name==='checked'){}else el.removeAttribute(a.name);});clean(el);});}clean(box);return box.innerHTML;}
+function showToast(message){const toast=$('#toast');toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2200);}
+function toggleFavorite(){if(!activeNote)return;activeNote.favorite=!activeNote.favorite;persist();updateEditorMeta(activeNote);renderList();renderCounts();showToast(activeNote.favorite?'Добавлено в избранное':'Убрано из избранного');}
+function archiveNote(){if(!activeNote)return;activeNote.archived=!activeNote.archived;persist();const wasArchived=activeNote.archived;showToast(wasArchived?'Заметка перемещена в архив':'Заметка восстановлена');if(wasArchived&&currentView!=='archive'){const next=visibleNotes().find(n=>n.id!==activeId);activeNote=null;activeId=next?.id||null;render();if(next)selectNote(next.id);else showBlankEditor();}else{updateEditorMeta(activeNote);setView();}}
+function deleteNote(){if(!activeNote)return;if(!confirm(`Удалить заметку «${activeNote.title||'Без названия'}»? Это действие нельзя отменить.`))return;const id=activeId;state.notes=state.notes.filter(n=>n.id!==id);activeNote=null;activeId=null;persist();$('#moreMenu').hidden=true;render();showToast('Заметка удалена');}
+function duplicateNote(){if(!activeNote)return;const clone={...activeNote,id:`n-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,title:`${activeNote.title||'Без названия'} — копия`,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),tags:[...(activeNote.tags||[])]};state.notes.unshift(clone);activeId=clone.id;activeNote=clone;persist();setView();selectNote(clone.id);$('#moreMenu').hidden=true;showToast('Создана копия заметки');}
+function exportNote(){if(!activeNote)return;const content=`# ${activeNote.title||'Без названия'}\n\n${plain(activeNote.body)}\n\nПапка: ${activeNote.folder}\nСоздано: ${fmtFull(activeNote.createdAt)}\n`;const blob=new Blob([content],{type:'text/markdown;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${(activeNote.title||'заметка').replace(/[\\/:*?"<>|]/g,'-')}.md`;a.click();URL.revokeObjectURL(a.href);showToast('Заметка экспортирована в Markdown');}
+function setSearch(value){searchTerm=value;renderList();const first=visibleNotes()[0];if(first&&!visibleNotes().some(n=>n.id===activeId))selectNote(first.id);else if(!first){activeNote=null;activeId=null;showBlankEditor();}}
+function closeMobileMenu(){$('#sidebar').classList.remove('open');$('.notes-panel').classList.remove('mobile-open');$('#mobileOverlay').classList.remove('show');}
 
-    colorBtns.forEach(btn => {
-        if(btn.dataset.color === savedColor) btn.classList.add('active');
-        btn.addEventListener('click', () => {
-            colorBtns.forEach(b => b.classList.remove('active')); btn.classList.add('active');
-            document.documentElement.style.setProperty('--accent', btn.dataset.color);
-            localStorage.setItem('nexus_color', btn.dataset.color);
-        });
-    });
-    noiseToggle.addEventListener('change', (e) => {
-        e.target.checked ? document.body.classList.remove('no-noise') : document.body.classList.add('no-noise');
-        localStorage.setItem('nexus_noise', e.target.checked);
-    });
+$('#newNoteButton').addEventListener('click',createNote);$('#addSmallButton').addEventListener('click',createNote);
+document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.addEventListener('click',()=>{currentView=b.dataset.view;currentFolder=null;searchTerm='';$('#searchInput').value='';activeNote=null;activeId=null;setView();const first=visibleNotes()[0];if(first)selectNote(first.id);closeMobileMenu();}));
+$('#searchInput').addEventListener('input',e=>setSearch(e.target.value));
+$('#sortButton').addEventListener('click',()=>{sortNewest=!sortNewest;$('#sortButton').innerHTML=`<span data-icon="sort"></span>${sortNewest?'По обновлению':'Сначала старые'}`;document.querySelectorAll('#sortButton [data-icon]').forEach(el=>el.innerHTML=`<svg viewBox="0 0 24 24">${ICONS.sort}</svg>`);renderList();});
+$('#favoriteButton').addEventListener('click',toggleFavorite);$('#archiveButton').addEventListener('click',archiveNote);$('#exportButton').addEventListener('click',exportNote);
+$('#moreButton').addEventListener('click',e=>{e.stopPropagation();$('#moreMenu').hidden=!$('#moreMenu').hidden;});document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))$('#moreMenu').hidden=true;});$('#duplicateButton').addEventListener('click',duplicateNote);$('#deleteButton').addEventListener('click',deleteNote);
+titleInput.addEventListener('input',()=>{if(!activeNote){const value=titleInput.value;createNote();titleInput.value=value;}activeNote.title=titleInput.value;$('#breadcrumbCurrent').textContent=titleInput.value||'Без названия';scheduleSave();});
+bodyEditor.addEventListener('input',()=>{if(!activeNote){const content=bodyEditor.innerHTML;createNote();bodyEditor.innerHTML=content;bodyEditor.focus();}activeNote.body=bodyEditor.innerHTML;$('#wordCount').textContent=countWordLabel(words(plain(bodyEditor.innerHTML)));scheduleSave();});
+bodyEditor.addEventListener('paste',e=>{e.preventDefault();const text=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,text);});
+document.querySelectorAll('.format-button[data-command]').forEach(button=>button.addEventListener('mousedown',e=>e.preventDefault()));document.querySelectorAll('.format-button[data-command]').forEach(button=>button.addEventListener('click',()=>{bodyEditor.focus();const command=button.dataset.command;document.execCommand(command,false,button.dataset.value||null);button.classList.toggle('active',document.queryCommandState(command));bodyEditor.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}));}));
+$('#checklistButton').addEventListener('mousedown',e=>e.preventDefault());$('#checklistButton').addEventListener('click',()=>{bodyEditor.focus();document.execCommand('insertHTML',false,'<ul><li><input type="checkbox"> Новый пункт</li></ul>');bodyEditor.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}));});
+$('#addTagButton').addEventListener('click',()=>{if(!activeNote)return;const tag=prompt('Название метки');if(!tag?.trim())return;activeNote.tags=[...new Set([...(activeNote.tags||[]),tag.trim().replace(/^#/, '')])];persist();updateEditorMeta(activeNote);showToast('Метка добавлена');});
+$('#addFolderButton').addEventListener('click',()=>{const name=prompt('Название новой папки');if(!name?.trim())return;const clean=name.trim();if(state.folders.some(f=>f.name.toLocaleLowerCase('ru')===clean.toLocaleLowerCase('ru'))){showToast('Такая папка уже есть');return;}state.folders.push({name:clean,color:COLORS[state.folders.length%COLORS.length]});persist();renderFolders();showToast('Папка создана');});
+$('#themeButton').addEventListener('click',()=>{document.body.classList.toggle('dark-theme');localStorage.setItem('list-theme',document.body.classList.contains('dark-theme')?'dark':'light');$('#themeButton span:last-child').textContent=document.body.classList.contains('dark-theme')?'Светлая тема':'Тёмная тема';});
+if(localStorage.getItem('list-theme')==='dark'){document.body.classList.add('dark-theme');$('#themeButton span:last-child').textContent='Светлая тема';}
+$('#mobileMenuButton').addEventListener('click',()=>{$('.notes-panel').classList.remove('mobile-open');$('#sidebar').classList.add('open');$('#mobileOverlay').classList.add('show');});$('#mobileListButton').addEventListener('click',()=>{$('#sidebar').classList.remove('open');$('.notes-panel').classList.add('mobile-open');$('#mobileOverlay').classList.add('show');});$('#mobileOverlay').addEventListener('click',closeMobileMenu);
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='n'){e.preventDefault();createNote();}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#searchInput').focus();}if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();createNote();}if(e.key==='Escape'){closeMobileMenu();$('#moreMenu').hidden=true;}});
 
-    // --- 3. РАДАР И СКИНЫ ---
-    document.getElementById('radar-btn').addEventListener('click', async () => {
-        const ip = document.getElementById('radar-input').value.trim();
-        const resBox = document.getElementById('radar-result');
-        if(!ip) return;
-        resBox.classList.remove('hidden'); resBox.innerHTML = 'Связь...';
-        try {
-            const data = await (await fetch(`https://api.mcsrvstat.us/3/${ip}`)).json();
-            if(data.online) {
-                const motd = data.motd?.html?.join('<br>') || 'Без описания';
-                resBox.innerHTML = `<img src="${data.icon || ''}" class="radar-icon"><div class="radar-details"><span class="radar-status">ONLINE // ${data.players.online}/${data.players.max}</span><h3>${ip}</h3><p>Версия: ${data.version}</p><div style="background:var(--bg-elevated);padding:10px;border-radius:8px;">${motd}</div></div>`;
-            } else resBox.innerHTML = `<div class="radar-details"><span class="radar-status offline">OFFLINE</span><h3>${ip}</h3><p>Недоступен</p></div>`;
-        } catch(e) { resBox.innerHTML = 'Ошибка сонара'; }
-    });
-
-    const skinBtn = document.getElementById('skin-search-btn');
-    skinBtn.addEventListener('click', () => {
-        const user = document.getElementById('skin-search-input').value.trim();
-        if(!user) return;
-        skinBtn.innerText = 'Рендер...';
-        document.getElementById('skin-result').classList.remove('hidden');
-        document.getElementById('skin-username').innerText = user.toUpperCase();
-        document.getElementById('btn-download-raw').href = `https://minotar.net/skin/${user}`;
-        document.getElementById('btn-download-avatar').href = `https://minotar.net/helm/${user}/256.png`;
-        const img = document.getElementById('skin-3d-render');
-        img.src = `https://starlightskins.lunareclipse.studio/render/ultimate/${user}/full?height=400`;
-        img.onload = () => skinBtn.innerText = 'Сканировать';
-        img.onerror = () => { document.getElementById('skin-username').innerText = 'ОШИБКА'; skinBtn.innerText = 'Сканировать'; };
-    });
-
-    // --- 4. ПОЛНАЯ БАЗА МОДОВ (СКАЧИВАНИЕ, КОРЗИНА, ВИКИ, ПАГИНАЦИЯ) ---
-    let currentPage = 1, limit = 24, currentCategory = "", selectedMods = [], loadedModsData = [];
-    
-    const versionSel = document.getElementById('version-select');
-    const loaderSel = document.getElementById('loader-select');
-    const typeSel = document.getElementById('type-select');
-    const searchInput = document.getElementById('search-input');
-    const resultsCont = document.getElementById('results');
-    const prevBtn = document.getElementById('prev-btn'), nextBtn = document.getElementById('next-btn'), pageInd = document.getElementById('page-indicator');
-    
-    const cartPanel = document.getElementById('cart-panel'), cartCount = document.getElementById('cart-count'), cartItems = document.getElementById('cart-items');
-    const projectModal = document.getElementById('project-modal');
-
-    document.getElementById('search-btn').addEventListener('click', () => { currentPage = 1; fetchMods(); });
-    searchInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') { currentPage = 1; fetchMods(); } });
-    versionSel.addEventListener('change', () => { currentPage = 1; fetchMods(); });
-    loaderSel.addEventListener('change', () => { currentPage = 1; fetchMods(); });
-    
-    typeSel.addEventListener('change', () => {
-        currentPage = 1;
-        if (typeSel.value === 'shader' || typeSel.value === 'resourcepack') { loaderSel.disabled = true; loaderSel.style.opacity = '0.3'; } 
-        else { loaderSel.disabled = false; loaderSel.style.opacity = '1'; }
-        fetchMods();
-    });
-
-    document.querySelectorAll('.tag-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
-            if (currentCategory === e.target.dataset.tag) currentCategory = "";
-            else { e.target.classList.add('active'); currentCategory = e.target.dataset.tag; }
-            currentPage = 1; fetchMods();
-        });
-    });
-
-    prevBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; fetchMods(); } });
-    nextBtn.addEventListener('click', () => { currentPage++; fetchMods(); });
-    document.getElementById('clear-cart-btn').addEventListener('click', clearCart);
-    document.getElementById('download-all-btn').addEventListener('click', downloadAllCart);
-    document.getElementById('close-modal-btn').addEventListener('click', () => projectModal.classList.remove('active'));
-    projectModal.addEventListener('click', (e) => { if(e.target === projectModal) projectModal.classList.remove('active'); });
-
-    fetchMods();
-
-    async function fetchMods() {
-        const query = searchInput.value, offset = (currentPage - 1) * limit;
-        resultsCont.innerHTML = '<div style="grid-column: 1/-1; text-align: center;">Синхронизация...</div>';
-        pageInd.innerText = `Страница ${currentPage}`;
-        prevBtn.disabled = currentPage === 1;
-
-        try {
-            const facets = [[`versions:${versionSel.value}`], [`project_type:${typeSel.value}`]];
-            if (['mod', 'modpack', 'plugin'].includes(typeSel.value)) facets.push([`categories:${loaderSel.value}`]);
-            if (currentCategory) facets.push([`categories:${currentCategory}`]);
-
-            const url = new URL('https://api.modrinth.com/v2/search');
-            url.searchParams.append('query', query); url.searchParams.append('facets', JSON.stringify(facets));
-            url.searchParams.append('limit', limit); url.searchParams.append('offset', offset);
-
-            const res = await fetch(url);
-            loadedModsData = (await res.json()).hits;
-            nextBtn.disabled = loadedModsData.length < limit;
-            displayResults(loadedModsData);
-        } catch (err) { resultsCont.innerHTML = `Ошибка: ${err.message}`; }
-    }
-
-    function displayResults(mods) {
-        resultsCont.innerHTML = '';
-        if(mods.length === 0) { resultsCont.innerHTML = '<div style="grid-column: 1/-1; text-align:center;">Пусто. Измените параметры.</div>'; return; }
-
-        mods.forEach(mod => {
-            const isSel = selectedMods.some(m => m.id === mod.project_id);
-            const card = document.createElement('div');
-            card.className = `card ${isSel ? 'selected' : ''}`;
-            card.dataset.id = mod.project_id;
-            
-            let shortDesc = mod.description.length > 80 ? mod.description.substring(0,80) + '...' : mod.description;
-
-            card.innerHTML = `
-                <div class="card-header">
-                    <img src="${mod.icon_url || 'https://docs.modrinth.com/img/logo.svg'}">
-                    <h3>${mod.title} <button class="translate-btn" title="Перевести">🌐</button></h3>
-                </div>
-                <p class="mod-desc">${shortDesc}</p>
-                <div class="card-actions">
-                    <button class="min-btn outline select-btn">${isSel ? 'Убрать' : '+ В сборку'}</button>
-                    <button class="min-btn download-btn">Скачать</button>
-                </div>
-            `;
-            
-            card.addEventListener('click', (e) => { if(!e.target.closest('button')) openProjectDetails(mod.project_id, mod.icon_url || 'https://docs.modrinth.com/img/logo.svg'); });
-            card.querySelector('.download-btn').addEventListener('click', (e) => directDownloadSingle(mod.project_id, e.target));
-            card.querySelector('.select-btn').addEventListener('click', () => toggleModSelection(mod, card));
-            card.querySelector('.translate-btn').addEventListener('click', (e) => translateDesc(e, card.querySelector('.mod-desc'), mod.description));
-            resultsCont.appendChild(card);
-        });
-    }
-
-    // ЛОГИКА СКАЧИВАНИЯ (Прямое)
-    async function directDownloadSingle(projectId, btn) {
-        const orig = btn.innerText; btn.innerText = 'Поиск...'; btn.disabled = true;
-        try {
-            const url = await getDownloadUrl(projectId);
-            if(!url) throw new Error("Нет файла");
-            const a = document.createElement('a'); a.href = url; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            btn.innerText = '✓ Готово'; btn.style.background = '#fff'; btn.style.color = '#000';
-        } catch(e) { btn.innerText = 'Ошибка'; }
-        setTimeout(() => { btn.innerText = orig; btn.disabled = false; btn.style = ''; }, 3000);
-    }
-
-    async function getDownloadUrl(projectId) {
-        let qParams = { game_versions: JSON.stringify([versionSel.value]) };
-        if (['mod', 'modpack', 'plugin'].includes(typeSel.value)) qParams.loaders = JSON.stringify([loaderSel.value]);
-        
-        const res = await fetch(`https://api.modrinth.com/v2/project/${projectId}/version?${new URLSearchParams(qParams)}`);
-        if(!res.ok) return null;
-        const data = await res.json();
-        if(data.length === 0) return null;
-        return (data[0].files.find(f => f.primary) || data[0].files[0]).url;
-    }
-
-    // КОРЗИНА И СБОРКА
-    function toggleModSelection(mod, card) {
-        const id = mod.project_id || mod.id, index = selectedMods.findIndex(m => m.id === id);
-        if(index === -1) { selectedMods.push({id, title: mod.title}); card.classList.add('selected'); card.querySelector('.select-btn').innerText = 'Убрать'; }
-        else { selectedMods.splice(index, 1); card.classList.remove('selected'); card.querySelector('.select-btn').innerText = '+ В сборку'; }
-        updateCartUI();
-    }
-    function updateCartUI() {
-        cartCount.innerText = selectedMods.length;
-        selectedMods.length > 0 ? cartPanel.classList.add('visible') : cartPanel.classList.remove('visible');
-        cartItems.innerHTML = '';
-        selectedMods.forEach(mod => {
-            const d = document.createElement('div'); d.className = 'cart-item'; d.innerHTML = `<span>${mod.title}</span><button>X</button>`;
-            d.querySelector('button').addEventListener('click', () => {
-                selectedMods = selectedMods.filter(m => m.id !== mod.id); updateCartUI();
-                const c = document.querySelector(`.card[data-id="${mod.id}"]`); if(c) { c.classList.remove('selected'); c.querySelector('.select-btn').innerText = '+ В сборку'; }
-            });
-            cartItems.appendChild(d);
-        });
-    }
-    function clearCart() { selectedMods = []; updateCartUI(); document.querySelectorAll('.card.selected').forEach(c => { c.classList.remove('selected'); c.querySelector('.select-btn').innerText = '+ В сборку'; }); }
-
-    async function downloadAllCart() {
-        if(!selectedMods.length) return;
-        const btn = document.getElementById('download-all-btn'), orig = btn.innerText;
-        btn.innerText = 'Подготовка...'; btn.disabled = true;
-        let success = 0;
-        for(let i=0; i<selectedMods.length; i++) {
-            btn.innerText = `Качаем: ${i+1}/${selectedMods.length}`;
-            try {
-                const url = await getDownloadUrl(selectedMods[i].id);
-                if(url) { const a = document.createElement('a'); a.href = url; document.body.appendChild(a); a.click(); document.body.removeChild(a); success++; }
-                await new Promise(r => setTimeout(r, 1000));
-            } catch(e) {}
-        }
-        btn.innerText = `Успех: ${success}!`;
-        setTimeout(() => { btn.innerText = orig; btn.disabled = false; if(success === selectedMods.length) clearCart(); }, 3000);
-    }
-
-    // ПЕРЕВОДЧИК И ГЛОБАЛКА
-    async function translateDesc(e, el, text) {
-        if(e.target.dataset.t === "1") return; e.target.innerText = "⏳";
-        try {
-            const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ru&dt=t&q=${encodeURIComponent(text)}`);
-            const data = await res.json();
-            el.innerText = data[0].map(i => i[0]).join('').substring(0,80) + '...';
-            e.target.innerText = "🇷🇺"; e.target.dataset.t = "1"; e.target.style.filter = "none";
-        } catch(err) { e.target.innerText = "❌"; }
-    }
-
-    async function openProjectDetails(id, icon) {
-        projectModal.classList.add('active');
-        document.getElementById('modal-body').innerHTML = 'Сбор данных...';
-        try {
-            const data = await (await fetch(`https://api.modrinth.com/v2/project/${id}`)).json();
-            const isSel = selectedMods.some(m => m.id === id);
-            let gal = data.gallery?.length ? `<div class="modal-gallery">${data.gallery.map(i => `<img src="${i.url}">`).join('')}</div>` : '';
-            let body = data.body.replace(/^### (.*$)/gim, '<h3>$1</h3>').replace(/^## (.*$)/gim, '<h2>$1</h2>').replace(/^# (.*$)/gim, '<h1>$1</h1>').replace(/!\[(.*?)\]\((.*?)\)/gim, '<img src="$2">').replace(/\n/gim, '<br>');
-
-            document.getElementById('modal-body').innerHTML = `
-                <div>${gal}<div class="modal-body-text">${body}</div></div>
-                <div class="modal-sidebar">
-                    <div class="modal-header-info"><img src="${icon}"><div><h2>${data.title}</h2><p style="color:var(--accent)">${data.project_type.toUpperCase()}</p></div></div>
-                    <div class="stat-item"><span>Скачиваний:</span> <span>${data.downloads}</span></div>
-                    <div class="stat-item"><span>Лицензия:</span> <span>${data.license?.name || 'Неизвестно'}</span></div>
-                    <br><button class="min-btn outline mod-sel-btn">${isSel ? 'Убрать из сборки' : 'Добавить в сборку'}</button>
-                    <button class="min-btn mod-dl-btn" style="margin-top:10px">Скачать</button>
-                </div>
-            `;
-            document.querySelector('.mod-dl-btn').addEventListener('click', (e) => directDownloadSingle(id, e.target));
-            document.querySelector('.mod-sel-btn').addEventListener('click', (e) => {
-                toggleModSelection(data, document.querySelector(`.card[data-id="${id}"]`) || document.createElement('div'));
-                e.target.innerText = selectedMods.some(m => m.id === id) ? 'Убрать из сборки' : 'Добавить в сборку';
-            });
-        } catch(e) {}
-    }
-});
+render();
