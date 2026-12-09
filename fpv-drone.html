@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0c0f">
-  <meta name="description" content="Интерактивная 3D-модель трюкового FPV-квадрокоптера 5″: карбоновая рама, моторы, пропеллеры, FPV-камера, GoPro.">
+  <meta name="description" content="Интерактивная 3D-модель трюкового FPV-квадрокоптера 5″: карбон, моторы, пропеллеры, FPV-камера, GoPro. Экспорт в Blender и Roblox Studio (OBJ/GLB).">
   <title>FPV Freestyle 5″ — 3D-модель дрона</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -88,6 +88,32 @@
         <button type="button" class="color-dot" data-color="#8b5cff" style="--c:#8b5cff" aria-label="Фиолетовый"></button>
       </div>
     </section>
+
+    <section class="export-section">
+      <h2>Экспорт с цветами</h2>
+      <p class="hint">Для импорта в <b>Blender</b> и <b>Roblox Studio</b>. Цвета и материалы сохраняются.</p>
+      <div class="export-grid">
+        <button type="button" class="export-btn" id="btnOBJ">
+          <i data-icon="obj"></i>
+          <span><b>OBJ + MTL</b><small>Blender · Roblox</small></span>
+        </button>
+        <button type="button" class="export-btn" id="btnGLB">
+          <i data-icon="glb"></i>
+          <span><b>GLB / GLTF</b><small>Blender · Roblox</small></span>
+        </button>
+        <button type="button" class="export-btn" id="btnSTL">
+          <i data-icon="stl"></i>
+          <span><b>STL</b><small>печать / без цвета</small></span>
+        </button>
+      </div>
+      <p class="hint export-hint">Все цвета烘焙 в материалы. OBJ идёт с .mtl, GLB — с текстурами карбона внутри. Масштаб: 1 unit = 1 stud (Roblox).</p>
+      <div class="export-links">
+        <span>Готовые файлы:</span>
+        <a href="exports/drone.obj" download>drone.obj</a>
+        <a href="exports/drone.mtl" download>drone.mtl</a>
+        <a href="exports/README.md" target="_blank">инструкция</a>
+      </div>
+    </section>
   </aside>
 
   <aside class="panel specs-panel" aria-label="Характеристики">
@@ -104,9 +130,13 @@
       <div class="row"><dt>Полётное время</dt><dd>≈ 5 мин</dd></div>
     </dl>
     <p class="foot">Процедурная модель · собрано за 30 минут</p>
+    <div class="export-mini">
+      <button type="button" id="btnOBJMini">⬇ OBJ с цветами</button>
+      <button type="button" id="btnGLBMini">⬇ GLB с цветами</button>
+    </div>
   </aside>
 
-  <footer class="hintbar">ЛКМ — вращение · колесо — масштаб · ПКМ — панорама</footer>
+  <footer class="hintbar">ЛКМ — вращение · колесо — масштаб · ПКМ — панорама · Экспорт → OBJ/GLB для Blender/Roblox</footer>
 
   <script type="module" src="fpv-drone.js"></script>
 </body>

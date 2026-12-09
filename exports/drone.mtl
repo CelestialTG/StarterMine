@@ -1,0 +1,147 @@
+# FPV Freestyle 5in — materials for Blender / Roblox Studio
+# Generated: 2026-12-09T12:51:38.206Z
+# Units: meters (Blender) ~ studs (Roblox). Scale 1 unit = 0.3m recommended.
+
+newmtl Carbon
+Kd 0.0103 0.0123 0.0152
+Ka 0.0021 0.0025 0.0030
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl Carbon_Dark
+Kd 0.0065 0.0075 0.0097
+Ka 0.0013 0.0015 0.0019
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl AluDark
+Kd 0.3231 0.3515 0.3916
+Ka 0.0646 0.0703 0.0783
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl Accent_ff6a00
+Kd 1.0000 0.1441 0.0000
+Ka 0.2000 0.0288 0.0000
+Ke 1.0000 0.1441 0.0000
+Ns 32
+d 1.000
+illum 2
+
+newmtl Alu
+Kd 0.6724 0.6867 0.7157
+Ka 0.1345 0.1373 0.1431
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl Camera
+Kd 0.0116 0.0137 0.0185
+Ka 0.0023 0.0027 0.0037
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl 140f862c
+Kd 0.0056 0.0060 0.0070
+Ka 0.0011 0.0012 0.0014
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl GoPro
+Kd 0.0044 0.0052 0.0070
+Ka 0.0009 0.0010 0.0014
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl c5faef9b
+Kd 0.0040 0.0040 0.0040
+Ka 0.0008 0.0008 0.0008
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl Battery
+Kd 0.0185 0.0212 0.0296
+Ka 0.0037 0.0042 0.0059
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl Motor
+Kd 0.0185 0.0232 0.0307
+Ka 0.0037 0.0046 0.0061
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl MotorBell
+Kd 0.0284 0.0356 0.0497
+Ka 0.0057 0.0071 0.0099
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl 0558c4f8
+Kd 0.0091 0.0103 0.0137
+Ka 0.0018 0.0021 0.0027
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl Prop
+Kd 0.0040 0.0048 0.0060
+Ka 0.0008 0.0010 0.0012
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl f009764a
+Kd 0.0091 0.0103 0.0137
+Ka 0.0018 0.0021 0.0027
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl c952675b
+Kd 0.0091 0.0103 0.0137
+Ka 0.0018 0.0021 0.0027
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl 052c6923
+Kd 0.0091 0.0103 0.0137
+Ka 0.0018 0.0021 0.0027
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2
+
+newmtl a6582845
+Kd 0.0056 0.0060 0.0070
+Ka 0.0011 0.0012 0.0014
+Ke 0 0 0
+Ns 32
+d 1.000
+illum 2

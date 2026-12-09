@@ -1,5 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { STLExporter } from "three/addons/exporters/STLExporter.js";
 
 // ---------- bootstrap ----------
 const container = document.getElementById("scene-container");
@@ -946,5 +949,130 @@ setTimeout(()=> {
   }
 }, 3800);
 
+// ---------- export (OBJ/GLB/STL) с сохранением цветов ----------
+function downloadText(filename, text) {
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function downloadBlob(filename, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// подготовка сцены к экспорту: сбросить разнесение/полёт на момент снимка, но не ломать UI
+function prepareForExport() {
+  // сохраняем текущие
+  const savedExplode = explode;
+  const savedPos = drone.position.clone();
+  const savedRot = drone.rotation.clone();
+  // временно схлопываем для чистого экспорта
+  if (explode > 0.01) {
+    explodedNodes.forEach(n => n.position.copy(n.userData.basePos));
+  }
+  drone.position.set(0, 0, 0);
+  drone.rotation.set(0, 0, 0);
+  drone.updateMatrixWorld(true);
+  return () => {
+    // restore
+    if (savedExplode > 0.01) updateExplode(savedExplode * 100);
+    drone.position.copy(savedPos);
+    drone.rotation.copy(savedRot);
+    drone.updateMatrixWorld(true);
+  };
+}
+
+function exportOBJ() {
+  const restore = prepareForExport();
+  try {
+    const exporter = new OBJExporter();
+    const objStr = exporter.parse(drone);
+    // OBJExporter уже собирает usemtl по материалам; собираем mtl вручную для гарантии совместимости Blender/Roblox
+    const mats = new Map();
+    drone.traverse(o => {
+      if (o.isMesh && o.material) {
+        const m = Array.isArray(o.material) ? o.material[0] : o.material;
+        if (m.name === "" && m.color) m.name = "mat_" + m.color.getHexString();
+        mats.set(m.name || m.uuid, m);
+      }
+    });
+    let mtlStr = "# FPV Freestyle 5\" — MTL with baked colors\n";
+    mats.forEach((m, key) => {
+      const name = m.name || key.slice(0, 8);
+      const c = m.color ? m.color : new THREE.Color(0xcccccc);
+      // KdDiffuse: sRGB -> linear approx via r component (three already linear but okay)
+      mtlStr += `\nnewmtl ${name}\n`;
+      mtlStr += `Kd ${c.r.toFixed(3)} ${c.g.toFixed(3)} ${c.b.toFixed(3)}\n`;
+      mtlStr += `Ka ${(c.r*0.2).toFixed(3)} ${(c.g*0.2).toFixed(3)} ${(c.b*0.2).toFixed(3)}\n`;
+      if (m.emissive && m.emissive.getHex() !== 0) {
+        mtlStr += `Ke ${m.emissive.r.toFixed(3)} ${m.emissive.g.toFixed(3)} ${m.emissive.b.toFixed(3)}\n`;
+      } else {
+        mtlStr += `Ke 0 0 0\n`;
+      }
+      mtlStr += `Ns ${(m.shininess || 32).toFixed(1)}\n`;
+      mtlStr += `d ${(m.opacity ?? 1).toFixed(3)}\n`;
+      mtlStr += `illum 2\n`;
+    });
+
+    // вшиваем mtllib в начало OBJ если нет
+    let outObj = objStr;
+    if (!outObj.startsWith("mtllib")) outObj = "mtllib drone.mtl\n" + outObj;
+
+    downloadText("drone.obj", outObj);
+    setTimeout(() => downloadText("drone.mtl", mtlStr), 250);
+  } catch (e) {
+    console.error(e);
+    alert("Ошибка экспорта OBJ: " + e.message);
+  } finally {
+    restore();
+  }
+}
+
+function exportGLB() {
+  const restore = prepareForExport();
+  const exporter = new GLTFExporter();
+  const opts = { binary: true, embedImages: true, maxTextureSize: 1024 };
+  exporter.parse(drone, (result) => {
+    restore();
+    if (result instanceof ArrayBuffer) {
+      downloadBlob("drone.glb", new Blob([result], { type: "model/gltf-binary" }));
+    } else {
+      downloadText("drone.gltf", JSON.stringify(result, null, 2));
+    }
+  }, (err) => {
+    restore();
+    console.error(err);
+    alert("Ошибка GLB экспорта: " + err);
+  }, opts);
+}
+
+function exportSTL() {
+  const restore = prepareForExport();
+  try {
+    const ex = new STLExporter();
+    const str = ex.parse(drone, { binary: false });
+    downloadText("drone.stl", str);
+  } finally {
+    restore();
+  }
+}
+
+// bind buttons
+["btnOBJ","btnOBJMini"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("click", exportOBJ);
+});
+["btnGLB","btnGLBMini"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("click", exportGLB);
+});
+document.getElementById("btnSTL")?.addEventListener("click", exportSTL);
+
 // expose for debug
 window._drone = drone;
+window._exportOBJ = exportOBJ;
+window._exportGLB = exportGLB;
