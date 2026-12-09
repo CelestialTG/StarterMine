@@ -104,7 +104,7 @@ export default function Home() {
             </div>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
               {heroStats.map((stat) => (
-                <div key={stat.id} className="border-l border-white/15 pl-4 first:border-l-0 first:pl-0 lg:pl-5">
+                <div key={stat.id} className="border-l border-white/15 pl-4 odd:border-l-0 odd:pl-0 lg:border-l lg:pl-5 lg:first:border-l-0 lg:first:pl-0">
                   <dt className="sr-only">{stat.label}</dt>
                   <dd>
                     <span className="font-display text-3xl font-bold text-paper sm:text-4xl">

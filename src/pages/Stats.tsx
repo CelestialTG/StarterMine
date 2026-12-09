@@ -25,7 +25,7 @@ function OverviewTab() {
   return (
     <div className="flex flex-col gap-10">
       <div className="grid gap-10 sm:grid-cols-2">
-        <div className="card flex items-center justify-around gap-6 p-8">
+        <div className="card flex flex-wrap items-center justify-center gap-8 p-8">
           <Donut
             value={stats.successRate}
             center={`${stats.successRate}%`}
