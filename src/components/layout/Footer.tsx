@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { AppLink as Link } from '../ui/AppLink';
 import { Clock } from 'lucide-react';
 import { clan, contacts, DEMO_NOTICE, nav } from '../../data/demo';
 import { DemoBadge } from '../ui/primitives';

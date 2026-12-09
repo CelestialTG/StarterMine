@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { AppLink as Link } from '../components/ui/AppLink';
 import {
   AlertCircle,
   ArrowLeft,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { DemoBadge, Section } from '../components/ui/primitives';
 import { PageHeader } from '../components/ui/PageHeader';
+import { Toast } from '../components/ui/Toast';
 import {
   ageCategories,
   availabilityOptions,
@@ -44,7 +45,7 @@ const initialValues: Values = {
   comment: '',
 };
 
-function isValidUrl(value: string): boolean {
+export function isValidUrl(value: string): boolean {
   try {
     const url = new URL(value);
     return url.protocol === 'https:' || url.protocol === 'http:';
@@ -53,7 +54,7 @@ function isValidUrl(value: string): boolean {
   }
 }
 
-function validate(values: Values): Errors {
+export function validate(values: Values): Errors {
   const errors: Errors = {};
 
   const nickname = values.nickname.trim();
@@ -95,6 +96,7 @@ export default function ApplyForm() {
   const [values, setValues] = useState<Values>(initialValues);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
+  const [toast, setToast] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const setValue = (name: FieldName, value: string) => {
@@ -115,13 +117,17 @@ export default function ApplyForm() {
     }
 
     setStatus('loading');
-    window.setTimeout(() => setStatus('success'), 700);
+    window.setTimeout(() => {
+      setStatus('success');
+      setToast('Форма проверена — данные заполнены корректно (демо-режим, отправки нет).');
+    }, 700);
   };
 
   const reset = () => {
     setValues(initialValues);
     setErrors({});
     setStatus('idle');
+    setToast(null);
   };
 
   return (
@@ -133,6 +139,7 @@ export default function ApplyForm() {
       />
 
       <Section tone="light" className="!pt-12">
+        {toast ? <Toast message={toast} onDismiss={() => setToast(null)} /> : null}
         <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr]">
           {/* ---------------------------------------------------------- Форма */}
           <div>

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { AppLink as Link } from '../components/ui/AppLink';
 import { ArrowLeft, Compass } from 'lucide-react';
 import { Container } from '../components/ui/primitives';
 import { usePageMeta } from '../hooks/useAppHooks';

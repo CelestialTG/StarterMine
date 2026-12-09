@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
+import { AppLink as Link } from '../ui/AppLink';
 import { Menu, X } from 'lucide-react';
 import { nav } from '../../data/demo';
 import { Logo } from '../ui/Logo';
@@ -55,6 +56,7 @@ export function Header() {
                   <NavLink
                     to={item.to}
                     end={item.to === '/'}
+                    viewTransition
                     className={({ isActive }) =>
                       `relative rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors duration-150 ease-out ${
                         isActive ? 'text-paper' : 'text-paper/70 hover:bg-white/8 hover:text-paper'
@@ -102,6 +104,7 @@ export function Header() {
                     <NavLink
                       to={item.to}
                       end={item.to === '/'}
+                      viewTransition
                       className={({ isActive }) =>
                         `flex min-h-12 items-center rounded-xl px-4 text-lg font-semibold transition-colors ${
                           isActive ? 'bg-white/10 text-paper' : 'text-paper/75 hover:bg-white/8 hover:text-paper'
