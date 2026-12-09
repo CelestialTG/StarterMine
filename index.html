@@ -19,14 +19,30 @@
       property="og:description"
       content="Игровое сообщество Rust. Командная игра, дисциплина и развитие. Демонстрационный сайт клана YZI."
     />
-    <meta property="og:image" content="/images/og-cover.jpg" />
+    <meta property="og:image" content="https://celestialtg.github.io/StarterMine/images/og-cover.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="YZI RUST — игровой клан Rust" />
     <meta
       name="twitter:description"
       content="Игровое сообщество Rust. Командная игра, дисциплина и развитие. Демонстрационный сайт клана YZI."
     />
-    <meta name="twitter:image" content="/images/og-cover.jpg" />
+    <meta name="twitter:image" content="https://celestialtg.github.io/StarterMine/images/og-cover.jpg" />
+    <link rel="canonical" href="https://celestialtg.github.io/StarterMine/" />
+    <script>
+      // Восстановление пути после редиректа глубоких ссылок (spa-github-pages)
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search
+            .slice(1)
+            .split('&')
+            .map(function (s) {
+              return s.replace(/~and~/g, '&');
+            })
+            .join('?');
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
+        }
+      })(window.location);
+    </script>
   </head>
   <body>
     <div id="root"></div>

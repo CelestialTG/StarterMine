@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { PageLoader } from './components/ui/PageLoader';
+import { asset } from './lib/paths';
 
 const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
@@ -25,7 +26,7 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={asset('').replace(/\/$/, '') || '/'}>
       <ScrollToTop />
       <div className="flex min-h-dvh flex-col">
         <Header />

@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // GitHub Pages — сайт живёт по пути /StarterMine/
+  base: process.env.GITHUB_PAGES === 'true' ? '/StarterMine/' : '/',
   server: {
     host: '0.0.0.0',
     port: 5173,

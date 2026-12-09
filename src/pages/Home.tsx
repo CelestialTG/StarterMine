@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { AppLink as Link } from '../components/ui/AppLink';
+import { asset } from '../lib/paths';
 import {
   ArrowRight,
   ClipboardList,
@@ -40,7 +41,7 @@ export default function Home() {
       <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-sea text-paper">
         {/* Фон: атмосферный скриншот Rust */}
         <img
-          src="/images/hero-bg.jpg"
+          src={asset('images/hero-bg.jpg')}
           alt="Заснеженный биом игры Rust — атмосферный фон сайта клана YZI"
           className="absolute inset-0 -z-20 h-full w-full object-cover"
           fetchPriority="high"
