@@ -1,0 +1,254 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   YZI DESIGN SYSTEM
+   Токены: морской #102D35 (фирменный) · бумага #F5F6F4 · акцент #DC3545
+   чернила #172027 · дымка #89969B. Красный — только важные действия.
+   ========================================================================== */
+
+@theme {
+  /* Цвета */
+  --color-sea: #102d35;
+  --color-sea-700: #0b2129;
+  --color-sea-600: #163b45;
+  --color-sea-500: #1c4a56;
+  --color-sea-400: #2a6172;
+  --color-ink: #172027;
+  --color-ink-800: #1d2830;
+  --color-ink-700: #24313a;
+  --color-paper: #f5f6f4;
+  --color-paper-200: #e9ebe7;
+  --color-paper-300: #d6dad3;
+  --color-mist: #89969b;
+  --color-mist-300: #a9b4b8;
+  --color-accent: #dc3545;
+  --color-accent-dark: #b02a38;
+
+  /* Шрифты */
+  --font-display: 'Unbounded', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+  /* Кривые движения (Emil) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Длительности */
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-enter: 420ms;
+
+  /* Тени */
+  --shadow-card: 0 1px 2px rgb(16 45 53 / 0.06), 0 8px 24px -12px rgb(16 45 53 / 0.18);
+  --shadow-pop: 0 4px 12px rgb(16 45 53 / 0.12), 0 24px 48px -20px rgb(16 45 53 / 0.32);
+}
+
+/* --------------------------------------------------------------------------
+   База
+   -------------------------------------------------------------------------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+section[id] {
+  scroll-margin-top: 96px;
+}
+
+/* Тонкий скроллбар в тон палитре */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-mist) transparent;
+}
+
+/* --------------------------------------------------------------------------
+   Типографика
+   -------------------------------------------------------------------------- */
+
+.font-display {
+  letter-spacing: -0.02em;
+}
+
+.eyebrow {
+  @apply font-sans text-xs font-semibold uppercase;
+  letter-spacing: 0.18em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* --------------------------------------------------------------------------
+   Движение: появление секций (одна анимация на контейнер + стаггер)
+   -------------------------------------------------------------------------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity var(--duration-enter) var(--ease-out),
+    transform var(--duration-enter) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-in {
+  animation: hero-in 0.7s var(--ease-out) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes ken-burns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Утилиты поверхностей
+   -------------------------------------------------------------------------- */
+
+.hairline {
+  border-color: color-mix(in srgb, var(--color-mist) 35%, transparent);
+}
+
+.card {
+  @apply rounded-2xl border border-paper-300 bg-white shadow-card;
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+.card-dark {
+  @apply rounded-2xl border border-white/10 bg-ink-800;
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-pop);
+}
+
+/* --------------------------------------------------------------------------
+   Кнопки — transform/opacity only, короткие тайминги
+   -------------------------------------------------------------------------- */
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl font-sans font-semibold;
+  min-height: 48px;
+  padding-inline: 22px;
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--color-accent-dark);
+  box-shadow: 0 8px 24px -8px rgb(220 53 69 / 0.55);
+}
+
+.btn-secondary {
+  @apply border border-paper-300 bg-white text-ink;
+}
+
+.btn-secondary:hover {
+  border-color: var(--color-sea);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  @apply border border-white/25 text-paper;
+  background: rgb(255 255 255 / 0.04);
+  backdrop-filter: blur(8px);
+}
+
+.btn-ghost:hover {
+  border-color: rgb(255 255 255 / 0.55);
+  background: rgb(255 255 255 / 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   reduced-motion: мягче, но не на ноль
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    transform: none;
+    transition-duration: 120ms;
+  }
+
+  .hero-in {
+    animation-duration: 150ms;
+  }
+
+  .hover-lift:hover {
+    transform: none;
+  }
+
+  .btn:active {
+    transform: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.15s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.15s !important;
+  }
+}

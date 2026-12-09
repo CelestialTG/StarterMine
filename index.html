@@ -1,86 +1,35 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7f4">
-  <meta name="description" content="Лист — спокойное пространство для ваших заметок и идей.">
-  <title>Лист — ваши заметки</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
-</head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" aria-label="Лист — на главную">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 5.5h12.5L25 10v16.5H8z"/><path d="M20 5.5V11h5M12 16h9M12 20h9"/></svg></span>
-        <span class="brand-word">лист<span class="brand-dot">.</span><small>ваше пространство</small></span>
-      </a>
-
-      <button class="new-note-button" id="newNoteButton" type="button"><span class="plus-icon">+</span><span>Новая заметка</span><kbd>⌘ N</kbd></button>
-
-      <div class="side-label">БИБЛИОТЕКА</div>
-      <nav class="primary-nav" aria-label="Основная навигация">
-        <button class="nav-item active" data-view="all" type="button"><span class="nav-icon" data-icon="notes"></span><span>Все заметки</span><span class="nav-count" id="allCount">0</span></button>
-        <button class="nav-item" data-view="favorites" type="button"><span class="nav-icon" data-icon="star"></span><span>Избранное</span><span class="nav-count" id="favoriteCount">0</span></button>
-        <button class="nav-item" data-view="archive" type="button"><span class="nav-icon" data-icon="archive"></span><span>Архив</span><span class="nav-count" id="archiveCount">0</span></button>
-      </nav>
-
-      <div class="collections-heading"><span class="side-label">ПАПКИ</span><button id="addFolderButton" class="icon-button subtle" type="button" aria-label="Добавить папку" title="Добавить папку"><span data-icon="plus"></span></button></div>
-      <nav class="folder-nav" id="folderNav" aria-label="Папки"></nav>
-
-      <div class="sidebar-bottom">
-        <button class="nav-item settings-button" id="themeButton" type="button"><span class="nav-icon" data-icon="sun"></span><span>Сменить тему</span></button>
-        <div class="account-card"><div class="avatar">А</div><div class="account-copy"><strong>Александр</strong><span>Личное пространство</span></div><button class="icon-button subtle" type="button" aria-label="Меню аккаунта"><span data-icon="more"></span></button></div>
-      </div>
-    </aside>
-
-    <section class="notes-panel" aria-label="Список заметок">
-      <div class="list-header">
-        <div class="eyebrow" id="listEyebrow">ВАША БИБЛИОТЕКА</div>
-        <div class="list-title-row"><h1 id="listTitle">Все заметки</h1><button class="icon-button add-small" id="addSmallButton" type="button" aria-label="Создать заметку" title="Создать заметку"><span data-icon="plus"></span></button></div>
-        <p class="list-subtitle" id="listSubtitle">Всё важное — в одном месте.</p>
-        <label class="search-box"><span data-icon="search"></span><input id="searchInput" type="search" placeholder="Найти заметку..." autocomplete="off"><kbd>⌘ K</kbd></label>
-        <div class="sort-row"><span id="resultCount">0 заметок</span><button id="sortButton" class="sort-button" type="button"><span data-icon="sort"></span>По обновлению</button></div>
-      </div>
-      <div class="note-list" id="noteList" role="list"></div>
-      <div class="list-footer"><span class="sync-indicator"><i></i>Сохранено на этом устройстве</span><span id="storageHint">Личное · Только вы</span></div>
-    </section>
-
-    <main class="editor-area" id="editorArea">
-      <div class="editor-topbar">
-        <button class="mobile-menu icon-button" id="mobileMenuButton" type="button" aria-label="Открыть меню"><span data-icon="menu"></span></button><button class="mobile-list-button icon-button" id="mobileListButton" type="button" aria-label="Показать список заметок"><span data-icon="notes"></span></button>
-        <div class="breadcrumbs"><span id="breadcrumbFolder">Личные заметки</span><span class="crumb-divider">/</span><span class="crumb-current" id="breadcrumbCurrent">Заметка</span></div>
-        <div class="editor-actions"><div class="save-state"><i></i><span id="saveState">Сохранено</span></div><span class="action-separator"></span><button class="icon-button" id="favoriteButton" type="button" aria-label="Добавить в избранное" title="В избранное"><span data-icon="star"></span></button><button class="icon-button" id="archiveButton" type="button" aria-label="Архивировать заметку" title="В архив"><span data-icon="archive"></span></button><button class="icon-button" id="exportButton" type="button" aria-label="Экспортировать заметку" title="Экспортировать"><span data-icon="download"></span></button><div class="menu-wrap"><button class="icon-button" id="moreButton" type="button" aria-label="Другие действия" title="Другие действия"><span data-icon="more"></span></button><div class="popover" id="moreMenu" hidden><button id="duplicateButton" type="button"><span data-icon="copy"></span>Дублировать</button><button class="danger-action" id="deleteButton" type="button"><span data-icon="trash"></span>Удалить заметку</button></div></div>
-        </div>
-      </div>
-
-      <div class="editor-scroll" id="editorScroll">
-        <article class="document" id="document">
-          <div class="document-meta"><span class="doc-badge"><span class="badge-dot"></span><span id="docFolder">Личное</span></span><span class="meta-divider">·</span><span id="updatedAt">Обновлено сегодня</span></div>
-          <input class="title-input" id="titleInput" type="text" maxlength="120" placeholder="Без названия" aria-label="Название заметки">
-          <div class="document-details"><span data-icon="clock"></span><span id="createdAt">Создано сегодня</span><span class="meta-divider">·</span><span id="wordCount">0 слов</span></div>
-          <div class="editor-divider"></div>
-          <div class="format-toolbar" role="toolbar" aria-label="Форматирование текста">
-            <button class="format-button" data-command="bold" type="button" aria-label="Жирный" title="Жирный (Ctrl+B)"><strong>B</strong></button>
-            <button class="format-button italic-format" data-command="italic" type="button" aria-label="Курсив" title="Курсив (Ctrl+I)"><em>I</em></button>
-            <button class="format-button" data-command="underline" type="button" aria-label="Подчёркнутый" title="Подчёркнутый (Ctrl+U)"><span>U</span></button>
-            <span class="toolbar-separator"></span>
-            <button class="format-button" data-command="formatBlock" data-value="h2" type="button" aria-label="Заголовок" title="Заголовок"><span class="heading-glyph">H</span></button>
-            <button class="format-button" data-command="insertUnorderedList" type="button" aria-label="Маркированный список" title="Маркированный список"><span data-icon="list"></span></button>
-            <button class="format-button" id="checklistButton" type="button" aria-label="Добавить пункт списка" title="Чек-лист"><span data-icon="checklist"></span></button>
-            <span class="toolbar-spacer"></span><span class="editor-hint">Просто начните писать</span>
-          </div>
-          <div class="body-editor" id="bodyEditor" contenteditable="true" role="textbox" aria-label="Текст заметки" aria-multiline="true" spellcheck="true"></div>
-          <div class="document-end"><span></span><p>Конец заметки</p><span></span></div>
-          <div class="tag-row" id="tagRow"></div>
-          <button class="add-tag-button" id="addTagButton" type="button"><span data-icon="plus"></span>Добавить метку</button>
-        </article>
-      </div>
-      <div class="editor-footer"><span>Нажмите <kbd>⌘</kbd> + <kbd>Enter</kbd>, чтобы начать новую заметку</span><span class="privacy-note"><span data-icon="lock"></span>Ваши заметки остаются приватными</span></div>
-    </main>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="mobile-overlay" id="mobileOverlay"></div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>YZI RUST — игровой клан Rust | Сила в единстве</title>
+    <meta
+      name="description"
+      content="YZI — игровое сообщество Rust. Командная игра, дисциплина и развитие. Устав клана, состав, статистика и порядок вступления. Демонстрационный сайт."
+    />
+    <meta name="theme-color" content="#102D35" />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="YZI RUST" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="YZI RUST — игровой клан Rust | Сила в единстве" />
+    <meta
+      property="og:description"
+      content="Игровое сообщество Rust. Командная игра, дисциплина и развитие. Демонстрационный сайт клана YZI."
+    />
+    <meta property="og:image" content="/images/og-cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="YZI RUST — игровой клан Rust" />
+    <meta
+      name="twitter:description"
+      content="Игровое сообщество Rust. Командная игра, дисциплина и развитие. Демонстрационный сайт клана YZI."
+    />
+    <meta name="twitter:image" content="/images/og-cover.jpg" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
