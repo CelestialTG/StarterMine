@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0f">
+  <meta name="description" content="Интерактивная 3D-модель трюкового FPV-квадрокоптера 5″: карбоновая рама, моторы, пропеллеры, FPV-камера, GoPro.">
+  <title>FPV Freestyle 5″ — 3D-модель дрона</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="fpv-drone.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js",
+      "three/addons/": "./vendor/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="scene-container"></div>
+  <div class="vignette"></div>
+
+  <div id="loader">
+    <div class="spinner"></div>
+    <p>Собираю дрон…</p>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">FPV</div>
+      <div>
+        <h1>FPV Freestyle <span>5″</span></h1>
+        <p>трюковый квадрокоптер · интерактивная 3D-модель</p>
+      </div>
+    </div>
+    <div class="badge">THREE.JS · WEBGL</div>
+  </header>
+
+  <aside class="panel controls-panel" aria-label="Управление моделью">
+    <section>
+      <h2>Полёт</h2>
+      <label class="slider-row">
+        <span>Газ</span>
+        <input type="range" id="throttle" min="0" max="100" value="0">
+        <span class="val" id="throttleVal">0%</span>
+      </label>
+      <p class="hint">Пропеллеры раскручиваются, дрон приподнимается и наклоняется вперёд</p>
+    </section>
+
+    <section>
+      <h2>Сборка</h2>
+      <label class="slider-row">
+        <span>Разнесение</span>
+        <input type="range" id="explode" min="0" max="100" value="0">
+        <span class="val" id="explodeVal">0%</span>
+      </label>
+      <p class="hint">Разбирает дрон на узлы: верхняя пластина, стек, моторы, антенны</p>
+    </section>
+
+    <section>
+      <h2>Ракурс</h2>
+      <div class="view-grid" id="viewGrid">
+        <button type="button" data-view="hero" class="active">3/4</button>
+        <button type="button" data-view="front">Спереди</button>
+        <button type="button" data-view="top">Сверху</button>
+        <button type="button" data-view="side">Сбоку</button>
+        <button type="button" data-view="rear">Сзади</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Опции</h2>
+      <label class="toggle-row"><span>Автовращение</span><input type="checkbox" id="autorotate" checked><span class="switch"></span></label>
+      <label class="toggle-row"><span>Каркасная сетка</span><input type="checkbox" id="wireframe"><span class="switch"></span></label>
+      <label class="toggle-row"><span>Навигационные огни</span><input type="checkbox" id="leds" checked><span class="switch"></span></label>
+    </section>
+
+    <section>
+      <h2>Акцентный цвет</h2>
+      <div class="color-row" id="colorRow">
+        <button type="button" class="color-dot active" data-color="#ff6a00" style="--c:#ff6a00" aria-label="Оранжевый"></button>
+        <button type="button" class="color-dot" data-color="#00d4ff" style="--c:#00d4ff" aria-label="Голубой"></button>
+        <button type="button" class="color-dot" data-color="#9dff00" style="--c:#9dff00" aria-label="Лаймовый"></button>
+        <button type="button" class="color-dot" data-color="#ff2d95" style="--c:#ff2d95" aria-label="Малиновый"></button>
+        <button type="button" class="color-dot" data-color="#ff3b30" style="--c:#ff3b30" aria-label="Красный"></button>
+        <button type="button" class="color-dot" data-color="#8b5cff" style="--c:#8b5cff" aria-label="Фиолетовый"></button>
+      </div>
+    </section>
+  </aside>
+
+  <aside class="panel specs-panel" aria-label="Характеристики">
+    <h2>Характеристики</h2>
+    <dl>
+      <div class="row"><dt>Класс</dt><dd>5″ фристайл</dd></div>
+      <div class="row"><dt>Колёсная база</dt><dd>220 мм</dd></div>
+      <div class="row"><dt>Пропеллеры</dt><dd>5″ · 3 лопасти</dd></div>
+      <div class="row"><dt>Моторы</dt><dd>2306 · 1750KV</dd></div>
+      <div class="row"><dt>Стек</dt><dd>F405 + VTX 5.8G</dd></div>
+      <div class="row"><dt>Батарея</dt><dd>6S 1300 mAh 100C</dd></div>
+      <div class="row"><dt>Камера</dt><dd>FPV + GoPro</dd></div>
+      <div class="row"><dt>Вес</dt><dd>≈ 650 г</dd></div>
+      <div class="row"><dt>Полётное время</dt><dd>≈ 5 мин</dd></div>
+    </dl>
+    <p class="foot">Процедурная модель · собрано за 30 минут</p>
+  </aside>
+
+  <footer class="hintbar">ЛКМ — вращение · колесо — масштаб · ПКМ — панорама</footer>
+
+  <script type="module" src="fpv-drone.js"></script>
+</body>
+</html>
