@@ -12,9 +12,13 @@
     importButton: $('#importButton'), imageInput: $('#imageInput'), imageInfo: $('#imageInfo'),
     imageName: $('#imageName'), imageDimensions: $('#imageDimensions'), imageOptions: $('#imageOptions'),
     removeImageButton: $('#removeImageButton'), fitMode: $('#fitMode'), paletteLimit: $('#paletteLimit'),
-    ditherToggle: $('#ditherToggle'), gridSize: $('#gridSize'),
+    ditherToggle: $('#ditherToggle'), gridSize: $('#gridSize'), paletteFieldRow: $('#paletteFieldRow'),
+    algorithmNote: $('#algorithmNote'),
     toolButtons: [...document.querySelectorAll('[data-tool]')], toolHint: $('#toolHint'),
     brushSize: $('#brushSize'), brushSizeValue: $('#brushSizeValue'),
+    colorModeButtons: [...document.querySelectorAll('[data-color-mode]')],
+    hexColorControls: $('#hexColorControls'), monoColorStatus: $('#monoColorStatus'), monoSwatch: $('#monoSwatch'),
+    paletteHeadingText: $('#paletteHeadingText'),
     colorForm: $('#colorForm'), hexInput: $('#hexInput'), hexError: $('#hexError'),
     colorSwatch: $('#colorSwatch'), currentHex: $('#currentHex'), palette: $('#palette'),
     gridToggle: $('#gridToggle'), canvas: $('#paintCanvas'), canvasFrame: $('.canvas-frame'),
@@ -70,6 +74,7 @@
         fitMode: saved.fitMode === 'cover' ? 'cover' : 'contain',
         paletteLimit: [0, 16, 32, 64, 128, 256].includes(Number(saved.paletteLimit)) ? Number(saved.paletteLimit) : 256,
         dither: saved.dither !== false,
+        colorMode: saved.colorMode === 'mono' ? 'mono' : 'color',
         imageName: typeof saved.imageName === 'string' ? saved.imageName.slice(0, 180) : '',
         sourceDimensions: typeof saved.sourceDimensions === 'string' ? saved.sourceDimensions.slice(0, 60) : '',
         conversionInfo: typeof saved.conversionInfo === 'string' ? saved.conversionInfo.slice(0, 180) : '',
@@ -90,6 +95,7 @@
   let fitMode = savedState?.fitMode ?? 'contain';
   let paletteLimit = savedState?.paletteLimit ?? 256;
   let useDither = savedState?.dither ?? true;
+  let colorMode = savedState?.colorMode ?? 'color';
   let sourceName = savedState?.imageName ?? '';
   let sourceDimensions = savedState?.sourceDimensions ?? '';
   let conversionInfo = savedState?.conversionInfo ?? '';
@@ -135,6 +141,25 @@
     ui.saveText.textContent = status === 'saving' ? 'Сохраняю…' : status === 'error' ? 'Не сохранено' : 'Локально · сохранено';
   }
 
+  function updateColorModeUI() {
+    const oneColor = colorMode === 'mono';
+    ui.colorModeButtons.forEach((button) => {
+      const active = button.dataset.colorMode === colorMode;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    ui.hexColorControls.hidden = oneColor;
+    ui.monoColorStatus.hidden = !oneColor;
+    ui.paletteFieldRow.hidden = oneColor;
+    ui.paletteHeadingText.textContent = oneColor ? 'Один цвет · выберите оттенок' : 'Быстрые цвета';
+    ui.palette.setAttribute('aria-label', oneColor ? 'Выбрать единственный цвет рисунка' : 'Готовые цвета');
+    ui.monoSwatch.style.backgroundColor = activeColor;
+    ui.algorithmNote.textContent = oneColor
+      ? 'Одноцветный шаблон: тёмные участки картинки становятся выбранным цветом, светлые — прозрачными. Дизеринг сохраняет полутона точками.'
+      : 'Картинка уменьшается с сохранением пропорций, затем умный дизеринг распределяет цветовую ошибку по соседним пикселям.';
+    document.body.classList.toggle('one-color-mode', oneColor);
+  }
+
   function saveNow() {
     clearTimeout(saveTimer);
     const state = {
@@ -146,6 +171,7 @@
       fitMode,
       paletteLimit,
       dither: useDither,
+      colorMode,
       imageName: sourceName,
       sourceDimensions,
       conversionInfo,
@@ -476,6 +502,7 @@
     const state = history[historyIndex];
     gridSize = state.size;
     pixels = state.pixels.slice();
+    if (colorMode === 'mono') pixels = pixels.map((pixel) => pixel ? activeColor : null);
     ui.gridSize.value = String(gridSize);
     if (selectedCell) {
       selectedCell = { x: Math.min(selectedCell.x, gridSize - 1), y: Math.min(selectedCell.y, gridSize - 1) };
@@ -515,7 +542,39 @@
     requestRender();
   }
 
+  function recolorExistingPixels(color) {
+    let changed = 0;
+    pixels = pixels.map((pixel) => {
+      if (!pixel) return null;
+      if (pixel === color) return pixel;
+      changed += 1;
+      return color;
+    });
+    if (!changed) return;
+    pushHistory();
+    recordActivity(`Все пиксели объединены в один цвет · ${changed} шт.`);
+    updateStats();
+    requestRender();
+  }
+
+  function setColorMode(mode) {
+    const nextMode = mode === 'mono' ? 'mono' : 'color';
+    if (nextMode === colorMode) return;
+    colorMode = nextMode;
+    updateColorModeUI();
+    recordActivity(nextMode === 'mono' ? 'Включён режим одного цвета' : 'Включён цветной режим');
+    if (nextMode === 'mono' && !currentSourceFile) recolorExistingPixels(activeColor);
+    scheduleSave();
+    if (currentSourceFile) processImageFile(currentSourceFile, true);
+    else {
+      updateStats();
+      requestRender();
+    }
+    showToast(nextMode === 'mono' ? 'Один цвет: выберите оттенок в палитре' : 'Цветной режим включён');
+  }
+
   function setActiveColor(color, updateInput = true) {
+    const changed = activeColor.toUpperCase() !== color.toUpperCase();
     activeColor = color;
     if (updateInput) ui.hexInput.value = color.slice(1);
     ui.colorSwatch.style.backgroundColor = color;
@@ -524,8 +583,13 @@
     ui.palette.querySelectorAll('[data-color]').forEach((button) => {
       button.classList.toggle('selected', `#${button.dataset.color}`.toUpperCase() === color.toUpperCase());
     });
+    updateColorModeUI();
     requestRender();
     scheduleSave();
+    if (changed && colorMode === 'mono') {
+      if (currentSourceFile) processImageFile(currentSourceFile, true);
+      else recolorExistingPixels(color);
+    }
   }
 
   function applyHexInput(showError = true) {
@@ -697,6 +761,47 @@
     return result;
   }
 
+  function monochromeImage(imageData, size, inkColor, dither) {
+    const data = imageData.data;
+    const total = size * size;
+    const grayscale = new Float32Array(total);
+    const result = Array(total).fill(null);
+    for (let index = 0; index < total; index += 1) {
+      const offset = index * 4;
+      const alpha = data[offset + 3];
+      if (alpha < 8) {
+        grayscale[index] = 255;
+        continue;
+      }
+      const luminance = data[offset] * 0.2126 + data[offset + 1] * 0.7152 + data[offset + 2] * 0.0722;
+      const opacity = alpha / 255;
+      grayscale[index] = luminance * opacity + 255 * (1 - opacity);
+    }
+
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        const index = y * size + x;
+        if (data[index * 4 + 3] < 8) continue;
+        const value = clampByte(grayscale[index]);
+        const isInk = value < 128;
+        if (isInk) result[index] = inkColor;
+        if (!dither) continue;
+        const error = value - (isInk ? 0 : 255);
+        const spread = (nextIndex, factor) => {
+          if (nextIndex < 0 || nextIndex >= total || data[nextIndex * 4 + 3] < 8) return;
+          grayscale[nextIndex] += error * factor;
+        };
+        if (x + 1 < size) spread(index + 1, 7 / 16);
+        if (y + 1 < size) {
+          if (x > 0) spread(index + size - 1, 3 / 16);
+          spread(index + size, 5 / 16);
+          if (x + 1 < size) spread(index + size + 1, 1 / 16);
+        }
+      }
+    }
+    return result;
+  }
+
   function loadImageFile(file) {
     return new Promise((resolve, reject) => {
       const objectUrl = URL.createObjectURL(file);
@@ -739,14 +844,18 @@
       const drawHeight = image.naturalHeight * scale;
       ctx.drawImage(image, (gridSize - drawWidth) / 2, (gridSize - drawHeight) / 2, drawWidth, drawHeight);
       const imageData = ctx.getImageData(0, 0, gridSize, gridSize);
-      const importedPixels = quantizeImage(imageData, gridSize, paletteLimit, useDither);
+      const importedPixels = colorMode === 'mono'
+        ? monochromeImage(imageData, gridSize, activeColor, useDither)
+        : quantizeImage(imageData, gridSize, paletteLimit, useDither);
       if (sequence !== importSequence) return;
       pixels = importedPixels;
       sourceName = file.name || 'Вставленное изображение';
       sourceDimensions = `${image.naturalWidth} × ${image.naturalHeight}`;
       const paletteLabel = paletteLimit ? `${paletteLimit} цв.` : 'оригинальные цвета';
-      const ditherLabel = paletteLimit && useDither ? 'дизеринг' : 'без дизеринга';
-      conversionInfo = `${fitMode === 'cover' ? 'обрезка' : 'вписано'} · ${paletteLabel} · ${ditherLabel}`;
+      const ditherLabel = useDither ? 'дизеринг' : 'без дизеринга';
+      conversionInfo = colorMode === 'mono'
+        ? `${fitMode === 'cover' ? 'обрезка' : 'вписано'} · 1 цвет ${activeColor} · ${useDither ? 'моно-дизеринг' : 'пороговый режим'}`
+        : `${fitMode === 'cover' ? 'обрезка' : 'вписано'} · ${paletteLabel} · ${ditherLabel}`;
       selectedCell = null;
       pushHistory();
       recordActivity(`${isReprocess ? 'Пересчитано' : 'Импортировано'} «${sourceName}» · ${sourceDimensions} → ${gridSize} × ${gridSize} · ${conversionInfo}`);
@@ -854,6 +963,7 @@
       `Поле: ${gridSize} × ${gridSize} (${stats.total.toLocaleString('ru-RU')} ячеек)`,
       `Заполнено: ${stats.filled.toLocaleString('ru-RU')} пикс. (${stats.percent}%)`,
       `Уникальных цветов: ${stats.colors}`,
+      `Режим цвета: ${colorMode === 'mono' ? 'один цвет' : 'цветной'}`,
       `Текущий цвет кисти: ${activeColor}`,
       `Источник: ${sourceName || 'ручной рисунок'}`,
       `Размер исходника: ${sourceDimensions || '—'}`,
@@ -873,6 +983,7 @@
       ['Размер поля', `${gridSize} × ${gridSize}`],
       ['Заполнено', `${stats.filled.toLocaleString('ru-RU')} / ${stats.total.toLocaleString('ru-RU')}`],
       ['Уникальных цветов', String(stats.colors)],
+      ['Режим цвета', colorMode === 'mono' ? 'Один цвет' : 'Цветной'],
       ['Источник', sourceName || 'Ручной рисунок'],
       ['Исходный размер', sourceDimensions || '—'],
       ['Обработка', conversionInfo || 'Ручной режим']
@@ -952,6 +1063,7 @@
       recordActivity('Убрана подпись исходного изображения');
       showToast('Подпись источника убрана, пиксели оставлены на поле');
     });
+    ui.colorModeButtons.forEach((button) => button.addEventListener('click', () => setColorMode(button.dataset.colorMode)));
 
     ui.toolButtons.forEach((button) => button.addEventListener('click', () => setTool(button.dataset.tool)));
     ui.brushSize.addEventListener('input', () => {
@@ -1068,6 +1180,8 @@
     ui.palette.querySelectorAll('[data-color]').forEach((button) => {
       button.classList.toggle('selected', `#${button.dataset.color}`.toUpperCase() === activeColor.toUpperCase());
     });
+    if (colorMode === 'mono') pixels = pixels.map((pixel) => pixel ? activeColor : null);
+    updateColorModeUI();
     history = [snapshot()];
     historyIndex = 0;
     updateHistoryButtons();

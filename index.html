@@ -60,7 +60,7 @@
                 <option value="cover">Заполнить · обрезать края</option>
               </select>
             </div>
-            <div class="field-row">
+            <div class="field-row" id="paletteFieldRow">
               <label class="field-label" for="paletteLimit">Палитра картинки</label>
               <select class="select-control" id="paletteLimit">
                 <option value="0">Оригинальные цвета</option>
@@ -76,7 +76,7 @@
               <span class="custom-check" aria-hidden="true"></span>
               <span><strong>Умное сглаживание</strong><small>Floyd–Steinberg · меньше полос на градиентах</small></span>
             </label>
-            <p class="algorithm-note">Картинка уменьшается с сохранением пропорций, затем умный дизеринг распределяет цветовую ошибку по соседним пикселям.</p>
+            <p class="algorithm-note" id="algorithmNote">Картинка уменьшается с сохранением пропорций, затем умный дизеринг распределяет цветовую ошибку по соседним пикселям.</p>
           </div>
         </section>
 
@@ -116,7 +116,11 @@
 
         <section class="control-section color-section" aria-labelledby="colorHeading">
           <div class="section-title"><span class="step-mark">C</span><h2 id="colorHeading">Цвет</h2></div>
-          <div class="color-entry-row">
+          <div class="color-mode-tabs" role="group" aria-label="Режим выбора цвета">
+            <button class="color-mode-button active" id="colorModeColor" type="button" data-color-mode="color" aria-pressed="true">Цветной</button>
+            <button class="color-mode-button" id="colorModeMono" type="button" data-color-mode="mono" aria-pressed="false">Один цвет</button>
+          </div>
+          <div class="color-entry-row" id="hexColorControls">
             <form id="colorForm" class="hex-form" novalidate>
               <label class="field-label" for="hexInput">HEX-КОД <span>· БЕЗ #</span></label>
               <div class="hex-input-wrap">
@@ -129,7 +133,11 @@
             </form>
             <div class="current-color" aria-label="Текущий цвет кисти"><span id="colorSwatch"></span><small id="currentHex">#E96B4B</small></div>
           </div>
-          <div class="palette-heading"><span class="field-label">Быстрые цвета</span><span class="micro-hint">нажмите, чтобы выбрать</span></div>
+          <div class="mono-color-status" id="monoColorStatus" hidden>
+            <span class="mono-color-chip" id="monoSwatch" aria-hidden="true"></span>
+            <span><strong>Один цвет</strong><small>Выберите оттенок ниже — HEX не нужен</small></span>
+          </div>
+          <div class="palette-heading"><span class="field-label" id="paletteHeadingText">Быстрые цвета</span><span class="micro-hint">нажмите, чтобы выбрать</span></div>
           <div class="swatch-row" id="palette" aria-label="Готовые цвета">
             <button class="palette-swatch selected" style="--swatch:#E96B4B" data-color="E96B4B" type="button" aria-label="Rust orange #E96B4B" title="#E96B4B"></button>
             <button class="palette-swatch" style="--swatch:#F4B942" data-color="F4B942" type="button" aria-label="Amber #F4B942" title="#F4B942"></button>
