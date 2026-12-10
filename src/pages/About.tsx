@@ -8,8 +8,8 @@ import { usePageMeta } from '../hooks/useAppHooks';
 
 export default function About() {
   usePageMeta(
-    'О клане — YZI RUST',
-    'История, принципы, цели, стиль игры и структура клана YZI. Демонстрационные данные.',
+    'О клане — WORX TEAM',
+    'История, принципы, цели, стиль игры и структура клана WRX. Демонстрационные данные.',
   );
 
   return (
@@ -31,21 +31,19 @@ export default function About() {
           <div>
             <SectionTitle
               eyebrow="История"
-              title="Как формировался YZI"
+              title="Как формировался WRX"
             />
             <div className="mt-8 flex flex-col gap-5">
               {about.history.map((paragraph, i) => (
-                <Reveal key={i} delay={i * 80}>
-                  <div className="flex gap-4">
-                    <span
-                      className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sea font-display text-xs font-bold text-paper num"
-                      aria-hidden="true"
-                    >
-                      0{i + 1}
-                    </span>
-                    <p className="text-base leading-relaxed text-ink/75">{paragraph}</p>
-                  </div>
-                </Reveal>
+                <div key={i} className="flex gap-4">
+                  <span
+                    className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sea font-display text-xs font-bold text-paper num"
+                    aria-hidden="true"
+                  >
+                    0{i + 1}
+                  </span>
+                  <p className="text-base leading-relaxed text-ink/75">{paragraph}</p>
+                </div>
               ))}
             </div>
             <div className="mt-8 flex items-center gap-3">
@@ -79,17 +77,15 @@ export default function About() {
       <Section tone="mist">
         <SectionTitle
           eyebrow="Основные принципы"
-          title="На чём стоит YZI"
-          lead="Принципы — не лозунги, а рабочие правила: они определяют, как проходят операции и как участники общаются друг с другом."
+          title="На чём стоит WRX"
+          lead="Принципы определяют, как проходят операции и как участники общаются друг с другом."
         />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {about.principles.map((p, i) => (
-            <Reveal key={p.id} delay={i * 60}>
-              <article className="card hover-lift h-full p-7">
-                <h3 className="font-display text-lg font-semibold text-sea">{p.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink/70">{p.text}</p>
-              </article>
-            </Reveal>
+        <div className="mt-12 grid gap-x-14 sm:grid-cols-2">
+          {about.principles.map((p) => (
+            <article key={p.id} className="border-t border-ink/12 py-6">
+              <h3 className="font-display text-lg font-semibold text-sea">{p.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink/70">{p.text}</p>
+            </article>
           ))}
         </div>
       </Section>
@@ -142,34 +138,28 @@ export default function About() {
           tone="dark"
         />
 
-        <div className="mt-12 flex flex-col gap-4">
+        <div className="mt-12 flex flex-col">
           {hierarchy.map((tier, ti) => (
-            <Reveal key={tier.level} delay={ti * 90}>
-              <div className="relative">
-                {ti < hierarchy.length - 1 ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-full left-1/2 h-4 w-px -translate-x-1/2 bg-white/25"
-                  />
-                ) : null}
-                <div className="rounded-2xl border border-white/12 bg-white/6 p-5 sm:p-6">
-                  <p className="eyebrow text-accent">{tier.level}</p>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {tier.roles.map((role) => (
-                      <div key={role.title} className="rounded-xl border border-white/12 bg-ink/40 px-5 py-4">
-                        <div className="flex items-baseline justify-between gap-3">
-                          <p className="font-display text-base font-semibold text-paper">{role.title}</p>
-                          <span className="rounded-md bg-accent/20 px-2 py-0.5 text-xs font-bold text-accent num">
-                            ×{role.count}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 text-sm text-mist-300">{role.desc}</p>
-                      </div>
-                    ))}
+            <div key={tier.level} className="relative border-t border-white/15 pt-6 pb-8">
+              {ti < hierarchy.length - 1 ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-full left-1/2 h-4 w-px -translate-x-1/2 bg-white/25"
+                />
+              ) : null}
+              <p className="text-sm font-semibold text-accent">{tier.level}</p>
+              <div className="mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+                {tier.roles.map((role) => (
+                  <div key={role.title}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="font-display text-base font-semibold text-paper">{role.title}</p>
+                      <span className="text-sm font-bold text-mist-300 num">×{role.count}</span>
+                    </div>
+                    <p className="mt-1.5 text-sm text-mist-300">{role.desc}</p>
                   </div>
-                </div>
+                ))}
               </div>
-            </Reveal>
+            </div>
           ))}
         </div>
         <div className="mt-8 flex items-center gap-3">
@@ -185,26 +175,18 @@ export default function About() {
           title="Путь участника"
           lead="Схема развития: каждый новобранец может вырасти до офицера, если готов брать на себя ответственность."
         />
-        <ol className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-4">
           {developmentPath.map((step, i) => (
-            <Reveal key={step.stage} delay={i * 80}>
-              <li className="card relative h-full p-7">
-                <span
-                  className="font-display text-5xl font-extrabold text-sea/10 num"
-                  aria-hidden="true"
-                >
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <h3 className="mt-3 font-display text-lg font-semibold text-sea">{step.stage}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-ink/70">{step.text}</p>
-                {i < developmentPath.length - 1 ? (
-                  <ArrowRight
-                    className="absolute top-1/2 -right-3 hidden h-5 w-5 text-mist lg:block"
-                    aria-hidden="true"
-                  />
-                ) : null}
-              </li>
-            </Reveal>
+            <li key={step.stage} className="relative border-t border-ink/15 pt-6">
+              <span
+                className="font-display text-4xl font-extrabold text-sea/15 num"
+                aria-hidden="true"
+              >
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <h3 className="mt-3 font-display text-lg font-semibold text-sea">{step.stage}</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink/70">{step.text}</p>
+            </li>
           ))}
         </ol>
       </Section>
@@ -215,21 +197,17 @@ export default function About() {
           eyebrow="Наши преимущества"
           title="Почему с нами комфортно играть"
         />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2">
-          {about.advantages.map((item, i) => {
+        <div className="mt-12 grid gap-x-14 sm:grid-cols-2">
+          {about.advantages.map((item) => {
             const Icon = advantageIcons[item.icon] ?? Users;
             return (
-              <Reveal key={item.title} delay={i * 70}>
-                <article className="card hover-lift flex h-full gap-5 p-7">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sea text-paper">
-                    <Icon className="h-6 w-6" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="font-display text-lg font-semibold text-sea">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-ink/70">{item.text}</p>
-                  </div>
-                </article>
-              </Reveal>
+              <article key={item.title} className="border-t border-ink/12 py-6">
+                <h3 className="flex items-center gap-3 font-display text-lg font-semibold text-sea">
+                  <Icon className="h-5 w-5 shrink-0 text-sea-400" aria-hidden="true" />
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink/70">{item.text}</p>
+              </article>
             );
           })}
         </div>

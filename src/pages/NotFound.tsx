@@ -4,7 +4,7 @@ import { Container } from '../components/ui/primitives';
 import { usePageMeta } from '../hooks/useAppHooks';
 
 export default function NotFound() {
-  usePageMeta('Страница не найдена — YZI RUST');
+  usePageMeta('Страница не найдена — WORX TEAM');
 
   return (
     <section className="flex min-h-[70vh] items-center bg-sea pt-28 pb-20 text-paper">
@@ -18,7 +18,7 @@ export default function NotFound() {
             Страница не найдена
           </h1>
           <p className="mt-6 text-lg leading-relaxed text-paper/80">
-            Похоже, ты свернул не туда — такого маршрута на сайте YZI нет. Вернись на главную и
+            Похоже, ты свернул не туда — такого маршрута на сайте WRX нет. Вернись на главную и
             продолжи путь.
           </p>
           <Link to="/" className="btn btn-primary mt-9">

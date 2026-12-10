@@ -1,8 +1,9 @@
-import { Link } from 'react-router-dom';
+import { AppLink as Link } from './AppLink';
 
 /**
- * Логотип YZI: геометрический монограмм-знак + шрифтовой логотип.
- * Векторный концепт из букв YZI — без сторонних логотипов.
+ * Логотип WRX / WORX TEAM: свободная угловая «W»-марка с красным
+ * срезом + шрифтовой логотип. Собственная векторная идентичность,
+ * без чужих логотипов и без «буквы в квадрате».
  */
 export function Logo({
   variant = 'dark',
@@ -13,24 +14,17 @@ export function Logo({
   compact?: boolean;
   to?: string;
 }) {
+  const inkColor = variant === 'dark' ? '#F5F6F4' : '#102D35';
+
   const mark = (
     <svg viewBox="0 0 32 32" className={compact ? 'h-8 w-8' : 'h-10 w-10'} aria-hidden="true">
-      <rect width="32" height="32" rx="7" fill={variant === 'dark' ? '#F5F6F4' : '#0B2129'} />
+      {/* угловая W */}
       <path
-        d="M8.5 7.5 L16 15.5 L23.5 7.5"
-        fill="none"
-        stroke={variant === 'dark' ? '#102D35' : '#F5F6F4'}
-        strokeWidth="4.2"
-        strokeLinecap="square"
+        d="M2 3 L7 3 L10.2 16.6 L13.4 10 L16.6 16.6 L19.8 3 L24.8 3 L20.6 25 L15.8 25 L13.4 19 L11 25 L6.2 25 Z"
+        fill={inkColor}
       />
-      <path
-        d="M16 15.5 V22.5"
-        fill="none"
-        stroke={variant === 'dark' ? '#102D35' : '#F5F6F4'}
-        strokeWidth="4.2"
-        strokeLinecap="square"
-      />
-      <rect x="9" y="24.4" width="14" height="2.6" fill="#DC3545" />
+      {/* красный срез — единственный акцент */}
+      <path d="M2 28.2 L24.8 28.2 L24.8 30.4 L2 30.4 Z" fill="#DC3545" />
     </svg>
   );
 
@@ -39,16 +33,16 @@ export function Logo({
       <span
         className={`font-display text-xl font-extrabold tracking-tight ${variant === 'dark' ? 'text-paper' : 'text-sea'}`}
       >
-        YZI
+        WRX
       </span>
-      <span className={`mt-0.5 text-[9px] font-bold tracking-[0.32em] ${variant === 'dark' ? 'text-mist-300' : 'text-mist'}`}>
-        RUST CLAN
+      <span className={`mt-1 text-[10px] font-semibold ${variant === 'dark' ? 'text-mist-300' : 'text-mist'}`}>
+        WORX TEAM
       </span>
     </span>
   );
 
   return (
-    <Link to={to} className="flex items-center gap-2.5 rounded-lg" aria-label="YZI RUST CLAN — на главную">
+    <Link to={to} className="flex items-center gap-2.5 rounded-lg" aria-label="WORX TEAM — на главную">
       {mark}
       {text}
     </Link>

@@ -7,7 +7,7 @@ import { Logo as BrandLogo } from '../ui/Logo';
 export function Footer() {
   return (
     <footer className="bg-sea-700 text-paper">
-      <div className="mx-auto w-full max-w-[1200px] px-5 py-16 sm:px-8 lg:px-10">
+      <div className="mx-auto w-full max-w-[1200px] px-5 pt-16 pb-[calc(4rem+env(safe-area-inset-bottom))] sm:px-8 lg:px-10">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr]">
           <div>
             <BrandLogo variant="dark" />
@@ -46,7 +46,7 @@ export function Footer() {
                   >
                     <Clock className="h-3.5 w-3.5 text-mist-300" aria-hidden="true" />
                     {link.label}
-                    <span className="text-[10px] tracking-wider text-mist-300 uppercase">скоро</span>
+                    <span className="text-xs text-mist-300">скоро</span>
                   </span>
                 </li>
               ))}

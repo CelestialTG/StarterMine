@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { useInView, usePrefersReducedMotion } from '../../hooks/useAppHooks';
 import { DEMO_NOTICE } from '../../data/demo';
 
 /* ---------------------------------------------------------------- Container */
@@ -41,6 +40,10 @@ export function Section({
 
 /* ------------------------------------------------------------- SectionTitle */
 
+/**
+ * Заголовок секции. Ярлык — тихая строка с тонкой линейкой слева,
+ * без «пилюли над заголовком» и без разрядки капса.
+ */
 export function SectionTitle({
   eyebrow,
   title,
@@ -57,11 +60,19 @@ export function SectionTitle({
   const isDark = tone === 'dark';
   return (
     <div className={`max-w-3xl ${align === 'center' ? 'mx-auto text-center' : ''}`}>
-      <p className={`eyebrow flex items-center gap-3 ${align === 'center' ? 'justify-center' : ''} ${isDark ? 'text-mist-300' : 'text-sea-400'}`}>
-        <span className="inline-block h-px w-8 bg-accent" aria-hidden="true" />
+      <p
+        className={`flex items-center gap-3 text-[13px] font-medium ${align === 'center' ? 'justify-center' : ''} ${
+          isDark ? 'text-mist-300' : 'text-mist'
+        }`}
+      >
+        <span className={`inline-block h-px w-8 ${isDark ? 'bg-mist-300/50' : 'bg-mist'}`} aria-hidden="true" />
         {eyebrow}
       </p>
-      <h2 className={`mt-4 font-display text-3xl leading-[1.15] font-bold sm:text-4xl lg:text-[2.75rem] ${isDark ? 'text-paper' : 'text-sea'}`}>
+      <h2
+        className={`mt-3 font-display text-3xl leading-[1.12] font-bold text-balance sm:text-4xl lg:text-[2.75rem] ${
+          isDark ? 'text-paper' : 'text-sea'
+        }`}
+      >
         {title}
       </h2>
       {lead ? (
@@ -73,19 +84,24 @@ export function SectionTitle({
 
 /* --------------------------------------------------------------- DemoBadge */
 
+/** Метка демонстрационных данных. Не пилюля, а скромный ярлык. */
 export function DemoBadge({ className = '' }: { className?: string }) {
   return (
     <span
       title={DEMO_NOTICE}
-      className={`inline-flex items-center rounded-md border border-accent/45 bg-accent/10 px-2 py-0.5 text-[10px] font-bold tracking-[0.14em] text-accent uppercase ${className}`}
+      className={`inline-flex items-center rounded-[3px] border border-accent/40 bg-accent/8 px-1.5 py-px text-[10px] font-semibold text-accent ${className}`}
     >
-      demo
+      демо
     </span>
   );
 }
 
 /* ------------------------------------------------------------------- Reveal */
 
+/**
+ * Лёгкое появление. Используется точечно (герой, заголовки секций),
+ * а не на каждой карточке — чтобы движение не было фоновым шумом.
+ */
 export function Reveal({
   children,
   delay = 0,
@@ -133,10 +149,12 @@ export function Reveal({
 
 /* ----------------------------------------------------------------- Counter */
 
+/**
+ * Число статистики. Показывается сразу — без отсчёта от нуля.
+ */
 export function Counter({
   value,
   suffix = '',
-  duration = 1100,
   className = '',
 }: {
   value: number;
@@ -144,31 +162,9 @@ export function Counter({
   duration?: number;
   className?: string;
 }) {
-  const { ref, inView } = useInView<HTMLSpanElement>(0.3);
-  const reduced = usePrefersReducedMotion();
-  const [n, setN] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    if (reduced) {
-      setN(value);
-      return;
-    }
-    let raf = 0;
-    const start = performance.now();
-    const tick = (t: number) => {
-      const p = Math.min((t - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 4);
-      setN(Math.round(value * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, value, duration, reduced]);
-
   return (
-    <span ref={ref} className={`num ${className}`}>
-      {n}
+    <span className={`num ${className}`}>
+      {value}
       {suffix}
     </span>
   );

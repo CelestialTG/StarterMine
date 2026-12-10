@@ -7,8 +7,8 @@ import { usePageMeta } from '../hooks/useAppHooks';
 
 export default function Charter() {
   usePageMeta(
-    'Устав клана — YZI RUST',
-    'Демонстрационный устав YZI: 10 разделов, правила поведения, дисциплинарная система.',
+    'Устав клана — WORX TEAM',
+    'Демонстрационный устав WRX: 10 разделов, правила поведения, дисциплинарная система.',
   );
 
   const accordionItems = charter.map((cat) => ({
@@ -42,7 +42,7 @@ export default function Charter() {
     <>
       <PageHeader
         eyebrow="Устав"
-        title="Устав клана YZI"
+        title="Устав клана WRX"
         lead="Десять разделов, которые определяют жизнь клана: поведение, дисциплина, операции, ресурсы и ответственность."
       />
 

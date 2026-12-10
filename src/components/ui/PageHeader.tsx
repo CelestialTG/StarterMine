@@ -21,13 +21,9 @@ export function PageHeader({
         aria-hidden="true"
         className="absolute inset-0 -z-10 opacity-[0.16] [background-image:linear-gradient(rgba(255,255,255,0.5)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.5)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(120%_100%_at_80%_0%,black,transparent_70%)]"
       />
-      <div
-        aria-hidden="true"
-        className="absolute -top-32 -right-32 -z-10 h-96 w-96 rounded-full bg-accent/12 blur-3xl"
-      />
       <Container>
         <p className="eyebrow flex items-center gap-3 text-mist-300">
-          <span className="inline-block h-px w-8 bg-accent" aria-hidden="true" />
+          <span className="inline-block h-px w-8 bg-mist-300/50" aria-hidden="true" />
           {eyebrow}
         </p>
         <h1 className="mt-4 max-w-3xl font-display text-[clamp(2.1rem,5.5vw,3.6rem)] leading-[1.08] font-extrabold">

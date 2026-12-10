@@ -29,8 +29,8 @@ function formatDate(iso: string) {
 
 export default function Home() {
   usePageMeta(
-    'YZI RUST — игровой клан Rust | Сила в единстве',
-    'YZI — игровое сообщество Rust. Командная игра, дисциплина и развитие. Устав клана, состав, статистика и порядок вступления. Демонстрационный сайт.',
+    'WORX TEAM — игровой клан Rust | Сила в единстве',
+    'WRX — игровое сообщество Rust. Командная игра, дисциплина и развитие. Устав клана, состав, статистика и порядок вступления. Демонстрационный сайт.',
   );
 
   const latestNews = news.slice(0, 3);
@@ -42,7 +42,7 @@ export default function Home() {
         {/* Фон: атмосферный скриншот Rust */}
         <img
           src={asset('images/hero-bg.jpg')}
-          alt="Заснеженный биом игры Rust — атмосферный фон сайта клана YZI"
+          alt="Заснеженный биом игры Rust — атмосферный фон сайта клана WRX"
           className="absolute inset-0 -z-20 h-full w-full object-cover"
           fetchPriority="high"
           decoding="async"
@@ -52,22 +52,20 @@ export default function Home() {
           aria-hidden="true"
         />
 
-        {/* 3D-сцена: объёмный логотип YZI, обломки, пыль */}
+        {/* 3D-сцена: объёмный логотип WRX, обломки, пыль */}
         <Suspense fallback={null}>
           <HeroScene />
         </Suspense>
 
         <Container className="relative flex flex-1 flex-col justify-between pt-28 pb-10 lg:pt-32">
           <div className="max-w-3xl">
-            <div className="hero-in flex flex-wrap items-center gap-3">
-              <span className="eyebrow rounded-full border border-white/20 bg-white/8 px-4 py-1.5 text-mist-300">
-                {clan.fullName}
-              </span>
+            <div className="hero-in flex flex-wrap items-center gap-x-3 gap-y-2">
+              <p className="text-sm font-medium text-mist-300">{clan.fullName} · Rust</p>
               <DemoBadge className="border-accent/60 bg-accent/20 text-white" />
             </div>
 
             <h1 className="hero-in mt-7 font-display leading-[1.02] font-extrabold" style={{ '--reveal-delay': '90ms' } as React.CSSProperties}>
-              <span className="block text-[clamp(3.2rem,10vw,7.5rem)] text-paper">YZI</span>
+              <span className="block text-[clamp(3.2rem,10vw,7.5rem)] text-paper">WRX</span>
               <span className="mt-2 block text-[clamp(1.55rem,4.6vw,3.25rem)] tracking-tight text-mist-300">
                 СИЛА В ЕДИНСТВЕ
               </span>
@@ -96,11 +94,11 @@ export default function Home() {
 
           {/* Панель демонстрационной статистики */}
           <div
-            className="hero-in mt-14 rounded-2xl border border-white/12 bg-ink/55 p-6 backdrop-blur-md sm:p-7"
+            className="hero-in mt-14 border-y border-white/20 bg-ink/70 px-1 py-6 sm:py-7"
             style={{ '--reveal-delay': '380ms' } as React.CSSProperties}
           >
             <div className="mb-5 flex flex-wrap items-center gap-3">
-              <p className="eyebrow text-mist-300">Статистика сезона</p>
+              <p className="text-[13px] font-medium text-mist-300">Статистика сезона</p>
               <DemoBadge />
             </div>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
@@ -121,26 +119,24 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* ============================ ПОЧЕМУ YZI ============================ */}
+      {/* ============================ ПОЧЕМУ WRX ============================ */}
       <Section tone="light">
         <SectionTitle
-          eyebrow="Почему YZI"
-          title="Сообщество, в котором играют по-настоящему"
-          lead="Мы строим клан как команду: с понятными правилами, подготовленными операциями и уважением к каждому участнику."
+          eyebrow="Почему WRX"
+          title="Как устроена игра в WRX"
+          lead="Устав написан и работает, роли распределены, к операциям готовятся заранее. Так было с первого вайпа."
         />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {about.advantages.map((item, i) => {
+        <div className="mt-12 grid gap-x-14 sm:grid-cols-2">
+          {about.advantages.map((item) => {
             const Icon = advantageIcons[item.icon] ?? Flame;
             return (
-              <Reveal key={item.title} delay={i * 70}>
-                <article className="card hover-lift h-full p-7">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-sea text-paper">
-                    <Icon className="h-6 w-6" />
-                  </span>
-                  <h3 className="mt-5 font-display text-lg font-semibold text-sea">{item.title}</h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-ink/70">{item.text}</p>
-                </article>
-              </Reveal>
+              <article key={item.title} className="flex gap-5 border-t border-ink/12 py-7">
+                <Icon className="mt-1 h-6 w-6 shrink-0 text-sea-400" aria-hidden="true" />
+                <div>
+                  <h3 className="font-display text-lg font-semibold text-sea">{item.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-ink/70">{item.text}</p>
+                </div>
+              </article>
             );
           })}
         </div>
@@ -152,13 +148,13 @@ export default function Home() {
           <Reveal>
             <div className="relative">
               <img
-                src="/images/about.jpg"
+                src={asset('images/about.jpg')}
                 alt="Деревянная база с укреплениями в игре Rust"
-                className="aspect-[4/3] w-full rounded-2xl object-cover shadow-pop"
+                className="aspect-[4/3] w-full rounded-xl object-cover shadow-pop"
                 loading="lazy"
                 decoding="async"
               />
-              <div className="absolute -right-3 -bottom-3 rounded-2xl border border-paper-300 bg-white px-5 py-4 shadow-card">
+              <div className="absolute -right-3 -bottom-3 rounded-xl border border-paper-300 bg-white px-5 py-4 shadow-card">
                 <p className="flex items-center gap-2.5 text-sm font-semibold text-sea">
                   <Users className="h-5 w-5 text-accent" aria-hidden="true" />
                   {heroStats[0].value} участников
@@ -174,12 +170,9 @@ export default function Home() {
               title="От небольшой группы — к организованной команде"
               lead={clan.description}
             />
-            <ul className="mt-8 flex flex-wrap gap-2.5">
+            <ul className="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2">
               {about.principles.slice(0, 5).map((p) => (
-                <li
-                  key={p.id}
-                  className="rounded-full border border-sea/15 bg-white px-4 py-2 text-sm font-medium text-sea"
-                >
+                <li key={p.id} className="border-t border-sea/12 pt-3 text-sm font-medium text-sea">
                   {p.title}
                 </li>
               ))}
@@ -195,7 +188,7 @@ export default function Home() {
       {/* ============================ НОВОСТИ — ТИЗЕР ============================ */}
       <Section tone="light">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionTitle eyebrow="Новости" title="Что нового в YZI" />
+          <SectionTitle eyebrow="Новости" title="Что нового в WRX" />
           <Link to="/news" className="btn btn-secondary">
             Все новости
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -203,8 +196,8 @@ export default function Home() {
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {latestNews.map((item, i) => (
-            <Reveal key={item.id} delay={i * 80}>
+          {latestNews.map((item) => (
+            <Link key={item.id} to="/news" className="group block h-full">
               <article className="card hover-lift flex h-full flex-col overflow-hidden">
                 <img
                   src={item.image}
@@ -214,10 +207,9 @@ export default function Home() {
                   decoding="async"
                 />
                 <div className="flex flex-1 flex-col p-6">
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                    <span className="rounded-md bg-sea/8 px-2.5 py-1 font-semibold tracking-wide text-sea uppercase">
-                      {item.category}
-                    </span>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                    <span className="font-semibold text-sea">{item.category}</span>
+                    <span className="text-mist" aria-hidden="true">·</span>
                     <time dateTime={item.date} className="text-mist">
                       {formatDate(item.date)}
                     </time>
@@ -227,7 +219,7 @@ export default function Home() {
                   <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-ink/70">{item.excerpt}</p>
                 </div>
               </article>
-            </Reveal>
+            </Link>
           ))}
         </div>
       </Section>
@@ -236,12 +228,12 @@ export default function Home() {
       <Section tone="ink" className="!py-20">
         <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
           <Reveal>
-            <p className="eyebrow flex items-center gap-3 text-mist-300">
+            <p className="flex items-center gap-3 text-sm font-medium text-mist-300">
               <ScrollText className="h-4 w-4 text-accent" aria-hidden="true" />
               Набор открыт
             </p>
             <h2 className="mt-4 max-w-2xl font-display text-3xl leading-tight font-bold text-paper sm:text-4xl">
-              Готов стать частью YZI?
+              Готов стать частью WRX?
             </h2>
             <p className="mt-4 max-w-xl text-paper/75">
               Прочитай устав, подготовь демо-запись и подай заявку — проверка проходит в демонстрационном формате.

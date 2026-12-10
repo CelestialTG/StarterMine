@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { usePrefersReducedMotion } from '../../hooks/useAppHooks';
 
 /**
- * Атмосферная 3D-сцена героя: объёмные буквы YZI (металл),
+ * Атмосферная 3D-сцена героя: объёмные буквы WRX (металл),
  * мелкие обломки, пыль в воздухе, туман и плавное движение камеры.
  * Требования качества: setAnimationLoop + THREE.Timer, dpr ≤ 2,
  * полный dispose при размонтировании, prefers-reduced-motion,
@@ -55,7 +55,7 @@ export default function HeroScene({ className = '' }: { className?: string }) {
     fill.position.set(8, -2, 6);
     scene.add(fill);
 
-    /* --- Объёмные буквы YZI: экструзия из геометрических контуров --- */
+    /* --- Объёмные буквы WRX: экструзия из геометрических контуров --- */
     const extrudeSettings: THREE.ExtrudeGeometryOptions = {
       depth: 0.52,
       bevelEnabled: true,
@@ -72,43 +72,71 @@ export default function HeroScene({ className = '' }: { className?: string }) {
       return s;
     };
 
-    const rect = (w: number, h: number, x: number, y: number) =>
-      shapeFromPoints([
-        [x, y],
-        [x + w, y],
-        [x + w, y + h],
-        [x, y + h],
-      ]);
-
-    // Y — две руки и ствол
-    const yShape = shapeFromPoints([
-      [0, 2],
-      [0.75, 2],
-      [1.1, 1.42],
-      [1.45, 2],
-      [2.2, 2],
-      [1.51, 0.98],
-      [1.51, 0],
-      [0.69, 0],
-      [0.69, 0.98],
+    // W — два сходящихся клина
+    const wShape = shapeFromPoints([
+      [0, 6],
+      [1.25, 6],
+      [2.6, 1.35],
+      [3.35, 3.45],
+      [4.1, 1.35],
+      [5.45, 6],
+      [6.7, 6],
+      [5.15, 0],
+      [3.95, 0],
+      [3.35, 1.75],
+      [2.75, 0],
+      [1.55, 0],
     ]);
 
-    // Z — две перекладины и диагональ
-    const zShape = shapeFromPoints([
-      [0, 2],
-      [1.6, 2],
-      [1.6, 1.52],
-      [0.58, 0.48],
-      [1.6, 0.48],
-      [1.6, 0],
+    // R — прямой ствол, срезанная чаша, упор
+    const shapeWithHole = (outer: [number, number][], hole: [number, number][]) => {
+      const s = shapeFromPoints(outer);
+      const h = new THREE.Path();
+      h.moveTo(hole[0][0], hole[0][1]);
+      for (let i = 1; i < hole.length; i++) h.lineTo(hole[i][0], hole[i][1]);
+      h.closePath();
+      s.holes.push(h);
+      return s;
+    };
+    const rShape = shapeWithHole(
+      [
+        [0, 0],
+        [0, 6],
+        [4.15, 6],
+        [5.2, 4.95],
+        [5.2, 3.7],
+        [4.15, 2.65],
+        [5.55, 0],
+        [4.15, 0],
+        [2.55, 2.15],
+        [1.5, 2.15],
+        [1.5, 0],
+      ],
+      [
+        [1.5, 3.15],
+        [3.55, 3.15],
+        [4.15, 3.75],
+        [4.15, 4.65],
+        [3.55, 5.25],
+        [1.5, 5.25],
+      ],
+    );
+
+    // X — два скрещённых луча
+    const xShape = shapeFromPoints([
+      [0, 6],
+      [1.5, 6],
+      [2.8, 4],
+      [4.1, 6],
+      [5.6, 6],
+      [3.7, 3],
+      [5.6, 0],
+      [4.1, 0],
+      [2.8, 2],
+      [1.5, 0],
       [0, 0],
-      [0, 0.48],
-      [1.02, 1.52],
-      [0, 1.52],
+      [1.9, 3],
     ]);
-
-    // I — ствол с засечками
-    const iShapes = [rect(1.25, 0.46, 0, 1.54), rect(0.52, 2, 0.365, 0), rect(1.25, 0.46, 0, 0)];
 
     const letterMat = new THREE.MeshStandardMaterial({
       color: 0x41606b,
@@ -129,9 +157,9 @@ export default function HeroScene({ className = '' }: { className?: string }) {
       letters.add(mesh);
     };
 
-    addLetter(yShape, -3.15);
-    addLetter(zShape, -0.55);
-    addLetter(iShapes, 2.35);
+    addLetter(wShape, -6.3);
+    addLetter(rShape, 0.5);
+    addLetter(xShape, 6.6);
     letters.position.y = 0.25;
     scene.add(letters);
 
@@ -237,13 +265,16 @@ export default function HeroScene({ className = '' }: { className?: string }) {
       });
     }
 
-    /* --- Ресайз --- */
+    /* --- Ресайз: логотип целиком в кадре на любом экране --- */
     const onResize = () => {
       const w = host.clientWidth;
       const h = host.clientHeight;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      const visibleH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+      const visibleW = visibleH * camera.aspect;
+      letters.scale.setScalar(Math.min(1, visibleW / 20));
       if (reducedNow) renderFrame(0, 0);
     };
     const ro = new ResizeObserver(onResize);

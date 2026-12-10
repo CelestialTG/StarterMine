@@ -10,7 +10,7 @@ function formatDate(iso: string) {
 }
 
 export default function News() {
-  usePageMeta('Новости — YZI RUST', 'Демонстрационная новостная лента клана YZI: набор, устав, структура и события.');
+  usePageMeta('Новости — WORX TEAM', 'Демонстрационная новостная лента клана WRX: набор, устав, структура и события.');
 
   const categories = useMemo(() => {
     const set = new Set(news.map((n) => n.category));
@@ -25,7 +25,7 @@ export default function News() {
       <PageHeader
         eyebrow="Новости"
         title="Новости клана"
-        lead="Хроника жизни YZI: набор, обновления устава, структуры и подготовка к игровым сезонам."
+        lead="Хроника жизни WRX: набор, обновления устава, структуры и подготовка к игровым сезонам."
       />
 
       <Section tone="light" className="!pt-12">
@@ -53,7 +53,7 @@ export default function News() {
         <div className="mt-10 grid gap-7 md:grid-cols-2">
           {filtered.map((item, i) => (
             <Reveal key={item.id} delay={i * 80}>
-              <article className="card hover-lift flex h-full flex-col overflow-hidden">
+              <article className="card flex h-full flex-col overflow-hidden">
                 <img
                   src={item.image}
                   alt={item.imageAlt}
@@ -63,9 +63,7 @@ export default function News() {
                 />
                 <div className="flex flex-1 flex-col p-7">
                   <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                    <span className="rounded-md bg-sea/8 px-2.5 py-1 font-semibold tracking-wide text-sea uppercase">
-                      {item.category}
-                    </span>
+                    <span className="font-semibold text-sea">{item.category}</span>
                     <time dateTime={item.date} className="text-mist">
                       {formatDate(item.date)}
                     </time>

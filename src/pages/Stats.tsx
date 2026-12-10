@@ -140,8 +140,8 @@ function ComparisonTab() {
 
 export default function Stats() {
   usePageMeta(
-    'Статистика и достижения — YZI RUST',
-    'Демонстрационная статистика клана YZI: операции, активность, состав и достижения.',
+    'Статистика и достижения — WORX TEAM',
+    'Демонстрационная статистика клана WRX: операции, активность, состав и достижения.',
   );
 
   return (
@@ -154,20 +154,18 @@ export default function Stats() {
 
       {/* Крупные показатели */}
       <Section tone="light" className="!pt-14">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {heroStats.map((stat, i) => (
-            <Reveal key={stat.id} delay={i * 70}>
-              <div className="card hover-lift p-7">
-                <div className="flex items-start justify-between">
-                  <p className="text-sm font-medium text-ink/65">{stat.label}</p>
-                  <DemoBadge />
-                </div>
-                <p className="mt-3 font-display text-[2.6rem] leading-none font-extrabold text-sea">
-                  <Counter value={stat.value} suffix={stat.suffix} />
-                </p>
-                <p className="mt-2 text-xs text-mist">Демонстрационный показатель</p>
+        <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {heroStats.map((stat) => (
+            <div key={stat.id} className="border-t border-ink/15 pt-6">
+              <div className="flex items-start justify-between">
+                <p className="text-sm font-medium text-ink/65">{stat.label}</p>
+                <DemoBadge />
               </div>
-            </Reveal>
+              <p className="mt-3 font-display text-[2.6rem] leading-none font-extrabold text-sea">
+                <Counter value={stat.value} suffix={stat.suffix} />
+              </p>
+              <p className="mt-2 text-xs text-mist">Демонстрационный показатель</p>
+            </div>
           ))}
         </div>
 
@@ -192,21 +190,19 @@ export default function Stats() {
           lead="Демонстрационные достижения — примеры того, как будет устроен этот раздел."
         />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {achievements.map((item, i) => {
+          {achievements.map((item) => {
             const Icon = achievementIcons[item.icon] ?? Trophy;
             return (
-              <Reveal key={item.id} delay={i * 70}>
-                <article className="card hover-lift flex h-full flex-col p-7">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent/12 text-accent">
-                    <Icon className="h-6 w-6" aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-5 font-display text-lg font-semibold text-sea">{item.title}</h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-ink/70">{item.text}</p>
-                  <div className="mt-auto pt-5">
-                    <DemoBadge />
-                  </div>
-                </article>
-              </Reveal>
+              <article key={item.id} className="border-t border-ink/15 pt-6">
+                <h3 className="flex items-center gap-3 font-display text-lg font-semibold text-sea">
+                  <Icon className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink/70">{item.text}</p>
+                <div className="mt-3">
+                  <DemoBadge />
+                </div>
+              </article>
             );
           })}
         </div>

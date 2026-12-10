@@ -42,11 +42,11 @@ export function Header() {
       </a>
 
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-shadow duration-200 ease-out ${
+        className={`fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-sea transition-shadow duration-200 ease-out ${
           scrolled ? 'shadow-pop' : ''
-        } bg-sea/95 backdrop-blur-md`}
+        }`}
       >
-        <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[72px] lg:px-10">
+        <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-5 pt-[env(safe-area-inset-top)] sm:px-8 lg:h-[72px] lg:px-10">
           <Logo variant="dark" compact />
 
           <nav aria-label="Основная навигация" className="hidden lg:block">
@@ -58,9 +58,9 @@ export function Header() {
                     end={item.to === '/'}
                     viewTransition
                     className={({ isActive }) =>
-                      `relative rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors duration-150 ease-out ${
+                      `relative flex min-h-11 items-center rounded-lg px-3.5 text-[15px] font-semibold transition-colors duration-150 ease-out ${
                         isActive ? 'text-paper' : 'text-paper/70 hover:bg-white/8 hover:text-paper'
-                      } after:absolute after:right-3.5 after:bottom-1 after:left-3.5 after:h-0.5 after:rounded-full after:bg-accent after:opacity-0 after:transition-opacity after:duration-150 ${
+                      } after:absolute after:right-3.5 after:bottom-1.5 after:left-3.5 after:h-0.5 after:rounded-full after:bg-accent after:opacity-0 after:transition-opacity after:duration-150 ${
                         isActive ? 'after:opacity-100' : ''
                       }`
                     }

@@ -7,15 +7,15 @@ import { usePageMeta } from '../hooks/useAppHooks';
 
 export default function Apply() {
   usePageMeta(
-    'Подача демо — вступить в YZI RUST',
-    'Как проходит демонстрационная проверка потенциального участника YZI: этапы отбора и требования к демо.',
+    'Подача демо — вступить в WORX TEAM',
+    'Как проходит демонстрационная проверка потенциального участника WRX: этапы отбора и требования к демо.',
   );
 
   return (
     <>
       <PageHeader
         eyebrow="Набор"
-        title="ВСТУПИ В YZI"
+        title="ВСТУПИ В WRX"
         lead="Мы ищем игроков, которым важны командная игра и дисциплина. Отбор проходит честно и прозрачно: от изучения устава до итогового решения."
       />
 
@@ -27,16 +27,14 @@ export default function Apply() {
           lead="Демонстрационная проверка потенциального участника устроена как понятный маршрут — без скрытых условий."
         />
         <ol className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {recruitStages.map((stage, i) => (
-            <Reveal key={stage.step} delay={i * 70}>
-              <li className="card hover-lift relative h-full p-7">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sea font-display text-base font-bold text-paper num">
-                  {stage.step}
-                </span>
-                <h3 className="mt-4 font-display text-lg font-semibold text-sea">{stage.title}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-ink/70">{stage.text}</p>
-              </li>
-            </Reveal>
+          {recruitStages.map((stage) => (
+            <li key={stage.step} className="card relative h-full p-7">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sea font-display text-base font-bold text-paper num">
+                {stage.step}
+              </span>
+              <h3 className="mt-4 font-display text-lg font-semibold text-sea">{stage.title}</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink/70">{stage.text}</p>
+            </li>
           ))}
         </ol>
       </Section>

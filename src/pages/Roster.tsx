@@ -29,7 +29,7 @@ function MemberCard({
 }: (typeof members)[number]) {
   const initials = nickname.replace('Player ', 'P');
   return (
-    <article className="card hover-lift flex h-full flex-col p-6">
+    <article className="card flex h-full flex-col p-6">
       <div className="flex items-start gap-4">
         <span
           className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#102D35_0%,#2A6172_100%)] font-display text-lg font-bold text-paper"
@@ -44,7 +44,7 @@ function MemberCard({
           </div>
           <p className="mt-1 flex items-center gap-2 text-sm">
             <span
-              className={`rounded-md px-2 py-0.5 text-xs font-bold tracking-wide uppercase ${
+              className={`rounded-md px-2 py-0.5 text-xs font-bold ${
                 role === 'leader' || role === 'deputy'
                   ? 'bg-accent/12 text-accent'
                   : 'bg-sea/10 text-sea'
@@ -90,7 +90,7 @@ function MemberCard({
 }
 
 export default function Roster() {
-  usePageMeta('Состав клана — YZI RUST', 'Карточки игроков, роли и демонстрационная статистика состава YZI.');
+  usePageMeta('Состав клана — WORX TEAM', 'Карточки игроков, роли и демонстрационная статистика состава WRX.');
   const [filter, setFilter] = useState<MemberRole | 'all'>('all');
 
   const counts = useMemo(() => {
@@ -110,7 +110,7 @@ export default function Roster() {
     <>
       <PageHeader
         eyebrow="Состав"
-        title="Игроки YZI"
+        title="Игроки WRX"
         lead="Демонстрационные карточки состава: роли, активность и специализация. Реальный состав будет опубликован позднее."
       />
 

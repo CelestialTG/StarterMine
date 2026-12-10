@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /* ==========================================================================
-   YZI DESIGN SYSTEM
+   WRX DESIGN SYSTEM
    Токены: морской #102D35 (фирменный) · бумага #F5F6F4 · акцент #DC3545
    чернила #172027 · дымка #89969B. Красный — только важные действия.
    ========================================================================== */
@@ -87,8 +87,8 @@ section[id] {
 }
 
 .eyebrow {
-  @apply font-sans text-xs font-semibold uppercase;
-  letter-spacing: 0.18em;
+  @apply font-sans text-[13px] font-medium;
+  letter-spacing: normal;
 }
 
 .num {
@@ -102,10 +102,10 @@ section[id] {
 
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(10px);
   transition:
-    opacity var(--duration-enter) var(--ease-out),
-    transform var(--duration-enter) var(--ease-out);
+    opacity 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
   transition-delay: var(--reveal-delay, 0ms);
 }
 

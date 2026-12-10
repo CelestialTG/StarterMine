@@ -89,8 +89,8 @@ const fieldClass = (hasError: boolean) =>
 
 export default function ApplyForm() {
   usePageMeta(
-    'Форма заявки — YZI RUST',
-    'Заявка на вступление в клан YZI. Демонстрационный режим: данные никуда не отправляются.',
+    'Форма заявки — WORX TEAM',
+    'Заявка на вступление в клан WRX. Демонстрационный режим: данные никуда не отправляются.',
   );
 
   const [values, setValues] = useState<Values>(initialValues);
