@@ -1,0 +1,113 @@
+<UserControl x:Class="YZI.Inspector.Presentation.Views.ScanProgressView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+<Grid>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Phase + counters -->
+    <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,12">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{Binding PhaseText}" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,2"/>
+                    <TextBlock Text="{Binding FinishedText}" Style="{StaticResource Text.Body}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="24,0" HorizontalAlignment="Right">
+                    <TextBlock Text="Checked" Style="{StaticResource Text.CardLabel}"/>
+                    <TextBlock Text="{Binding CheckedText}" Style="{StaticResource Text.CardValue}" FontSize="18"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="24,0" HorizontalAlignment="Right">
+                    <TextBlock Text="Errors" Style="{StaticResource Text.CardLabel}"/>
+                    <TextBlock Text="{Binding ErrorsText}" Style="{StaticResource Text.CardValue}" FontSize="18"/>
+                </StackPanel>
+                <StackPanel Grid.Column="3" Margin="24,0,0,0" HorizontalAlignment="Right">
+                    <TextBlock Text="Elapsed" Style="{StaticResource Text.CardLabel}"/>
+                    <TextBlock Text="{Binding ElapsedText}" Style="{StaticResource Text.CardValue}" FontSize="18"/>
+                </StackPanel>
+            </Grid>
+            <ProgressBar Style="{StaticResource Progress.Scan}" Margin="0,14,0,0"
+                         IsIndeterminate="{Binding IsRunning}" Minimum="0" Maximum="100" Value="100"/>
+        </StackPanel>
+    </Border>
+
+    <!-- Controls -->
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+        <Button Content="Pause" Style="{StaticResource Button.Secondary}" Command="{Binding PauseCommand}" Margin="0,0,8,0"/>
+        <Button Content="Resume" Style="{StaticResource Button.Secondary}" Command="{Binding ResumeCommand}" Margin="0,0,8,0"/>
+        <Button Content="Cancel scan" Style="{StaticResource Button.Danger}" Command="{Binding CancelCommand}" Margin="0,0,8,0"/>
+        <Button Content="Evidence Center" Style="{StaticResource Button.Secondary}" Command="{Binding OpenEvidenceCommand}" Margin="0,0,8,0"/>
+        <Button Content="New scan" Style="{StaticResource Button.Primary}" Command="{Binding NewScanCommand}"/>
+        <TextBlock Text="{Binding IsPaused, StringFormat='Paused: {0}'}" Style="{StaticResource Text.Caption}"
+                   VerticalAlignment="Center" Margin="16,0,0,0"/>
+    </StackPanel>
+
+    <!-- Modules + log -->
+    <Grid Grid.Row="2">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="3*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Style="{StaticResource Card}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Modules" Style="{StaticResource Text.SectionTitle}"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Modules}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource Brush.SurfaceAlt}" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Body}"/>
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource Badge.Blue}" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Status}" Style="{StaticResource Badge.Text}"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Live log" Style="{StaticResource Text.SectionTitle}"/>
+                <ListBox ItemsSource="{Binding Log}" Style="{StaticResource List.Plain}"
+                         Background="Transparent" BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" Style="{StaticResource Text.Mono}" TextWrapping="Wrap"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+    </Grid>
+
+    <!-- Empty hint -->
+    <TextBlock Grid.Row="3" Style="{StaticResource Text.Empty}" Visibility="{Binding ShowIdleHint, Converter={StaticResource BoolToVis}}"
+               Text="No scan is running. Start one from the New Scan page — every module will be visible here live."/>
+</Grid>
+</UserControl>

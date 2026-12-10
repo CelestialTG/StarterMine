@@ -1,0 +1,65 @@
+<UserControl x:Class="YZI.Inspector.Presentation.Views.NewScanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+<ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+
+        <Border Style="{StaticResource Card}" Margin="0,0,0,12" BorderBrush="{StaticResource Brush.Accent}">
+            <StackPanel>
+                <TextBlock Text="1 · Consent" Style="{StaticResource Text.SectionTitle}"/>
+                <CheckBox Style="{StaticResource Input.CheckBox}" IsChecked="{Binding ConsentGiven}">
+                    <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap"
+                               Text="I confirm that I am the owner of this computer (or I have explicit permission from the owner) and I agree to a voluntary, read-only inspection of this machine."/>
+                </CheckBox>
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="26,6,0,0"
+                           Text="The scan never modifies, deletes or hides anything. Progress is fully visible and can be cancelled at any time."/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="2 · Scan mode" Style="{StaticResource Text.SectionTitle}"/>
+
+                <RadioButton GroupName="mode" Style="{StaticResource Input.RadioButton}" IsChecked="{Binding IsQuick}" Margin="0,4">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Body}" Text="Quick check — processes, services, autoruns, installed programs, remote-access tools and Steam data."/>
+                    </StackPanel>
+                </RadioButton>
+
+                <RadioButton GroupName="mode" Style="{StaticResource Input.RadioButton}" IsChecked="{Binding IsExtended}" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Body}" Text="Extended check — everything from Quick plus Windows history sources (Prefetch, UserAssist, event logs, Amcache metadata, install history) and the Rust game directories with hashing."/>
+                    </StackPanel>
+                </RadioButton>
+
+                <RadioButton GroupName="mode" Style="{StaticResource Input.RadioButton}" IsChecked="{Binding IsRustOnly}" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Body}" Text="Rust game directories only — focused scan of Steam libraries and the Rust installation."/>
+                    </StackPanel>
+                </RadioButton>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="3 · Note (optional)" Style="{StaticResource Text.SectionTitle}"/>
+                <TextBox Style="{StaticResource Input.TextBox}" Text="{Binding OperatorNote, UpdateSourceTrigger=PropertyChanged}"
+                         Height="70" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                         TextWrapping="Wrap" VerticalContentAlignment="Top"
+                         ToolTip="Stored with the scan record, e.g. clan name or the reason for the check."/>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="{Binding ErrorText}" Style="{StaticResource Text.Warning}" Margin="0,0,0,8"/>
+
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Start Scan" Style="{StaticResource Button.Primary}" Padding="28,12"
+                    Command="{Binding StartCommand}"/>
+            <TextBlock Text="Consent is required to enable the button." Style="{StaticResource Text.Caption}"
+                       VerticalAlignment="Center" Margin="16,0,0,0"/>
+        </StackPanel>
+
+    </StackPanel>
+</ScrollViewer>
+</UserControl>

@@ -1,0 +1,98 @@
+<UserControl x:Class="YZI.Inspector.Presentation.Views.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+<Grid>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Actions -->
+    <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,12">
+        <StackPanel>
+            <TextBlock Text="Export current scan" Style="{StaticResource Text.SectionTitle}"/>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button Content="Export JSON" Style="{StaticResource Button.Primary}" Command="{Binding ExportJsonCommand}" Margin="0,0,10,0"/>
+                <Button Content="Export HTML" Style="{StaticResource Button.Primary}" Command="{Binding ExportHtmlCommand}" Margin="0,0,10,0"/>
+                <TextBlock Style="{StaticResource Text.Caption}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420"
+                           Text="A preview is shown before writing. Each report gets a .manifest.json with its SHA-256 (integrity only — it does not prove trustworthiness)."/>
+            </StackPanel>
+            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Caption}" Margin="0,10,0,0"/>
+        </StackPanel>
+    </Border>
+
+    <!-- Files + history -->
+    <Grid Grid.Row="1">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="4*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Style="{StaticResource Card}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Local report files" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,8"/>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Verify integrity" Style="{StaticResource Button.Secondary}" Command="{Binding VerifyIntegrityCommand}" Margin="0,0,8,0"/>
+                    <Button Content="Open selected" Style="{StaticResource Button.Secondary}" Command="{Binding OpenReportCommand}"/>
+                </StackPanel>
+                <ListBox ItemsSource="{Binding ReportFiles}" SelectedItem="{Binding SelectedReport}" Style="{StaticResource List.Plain}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource Brush.SurfaceAlt}" CornerRadius="6" Padding="10,7" Margin="0,0,0,6">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="#223B82F6" CornerRadius="4" Padding="5,1" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Format}" FontSize="10" Foreground="{StaticResource Brush.Accent}" FontWeight="SemiBold"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Body}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding DateText}" Style="{StaticResource Text.Caption}"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding SizeText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Scan history" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,8"/>
+                <ListBox ItemsSource="{Binding ScanHistory}" SelectedItem="{Binding SelectedHistoryItem}" Style="{StaticResource List.Plain}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource Brush.SurfaceAlt}" CornerRadius="6" Padding="10,7" Margin="0,0,0,6">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="{Binding DateText}" Style="{StaticResource Text.Body}"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Border Style="{StaticResource Badge.Blue}" Margin="0,0,6,0">
+                                                <TextBlock Text="{Binding Mode}" Style="{StaticResource Badge.Text}"/>
+                                            </Border>
+                                            <Border Style="{StaticResource Badge.Gray}">
+                                                <TextBlock Text="{Binding Status}" Style="{StaticResource Badge.Text}"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="{Binding Counts}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+    </Grid>
+
+    <TextBlock Grid.Row="2" Text="{Binding EmptyText}" Style="{StaticResource Text.Empty}" Margin="0,10,0,0"/>
+</Grid>
+</UserControl>

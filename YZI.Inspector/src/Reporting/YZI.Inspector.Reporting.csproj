@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>YZI.Inspector.Reporting</RootNamespace>
+    <AssemblyName>YZI.Inspector.Reporting</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/YZI.Inspector.Core.csproj" />
+    <ProjectReference Include="../Domain/YZI.Inspector.Domain.csproj" />
+  </ItemGroup>
+</Project>

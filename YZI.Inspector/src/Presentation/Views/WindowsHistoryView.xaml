@@ -1,0 +1,53 @@
+<UserControl x:Class="YZI.Inspector.Presentation.Views.WindowsHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+<Grid>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+        <TextBlock Text="Filter:" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <TextBox Width="280" Style="{StaticResource Input.TextBox}"
+                 Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Text="{Binding SummaryText}" Style="{StaticResource Text.Caption}"
+                   VerticalAlignment="Center" Margin="16,0,0,0"/>
+    </StackPanel>
+
+    <TextBlock Grid.Row="1" Style="{StaticResource Text.Warning}" Margin="0,0,0,10"
+               Text="Windows history is forensic context, not proof. “Unavailable” means the source could not be read — it never means “clean”."/>
+
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <ItemsControl ItemsSource="{Binding Artifacts}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Body}"/>
+                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,2,0,0">
+                                    <Run Text="Event: "/><Run Text="{Binding EventTime, Mode=OneWay}"/>
+                                    <Run Text="   ·   Source: "/><Run Text="{Binding Source, Mode=OneWay}"/>
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource Text.Mono}" FontSize="11" TextWrapping="Wrap"><Run Text="Method: "/><Run Text="{Binding AcquisitionMethod, Mode=OneWay}"/></TextBlock>
+                                <TextBlock Text="{Binding Path}" Style="{StaticResource Text.Mono}" FontSize="11" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding InterpretationLimits}" Style="{StaticResource Text.Warning}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource Badge.Gray}" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Availability}" Style="{StaticResource Badge.Text}"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </ScrollViewer>
+</Grid>
+</UserControl>

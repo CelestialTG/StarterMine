@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>YZI.Inspector.Application</RootNamespace>
+    <AssemblyName>YZI.Inspector.Application</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/YZI.Inspector.Core.csproj" />
+    <ProjectReference Include="../Domain/YZI.Inspector.Domain.csproj" />
+    <ProjectReference Include="../Detection/YZI.Inspector.Detection.csproj" />
+    <ProjectReference Include="../Scanning/YZI.Inspector.Scanning.csproj" />
+    <ProjectReference Include="../Data/YZI.Inspector.Data.csproj" />
+    <ProjectReference Include="../Reporting/YZI.Inspector.Reporting.csproj" />
+    <ProjectReference Include="../Infrastructure/YZI.Inspector.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

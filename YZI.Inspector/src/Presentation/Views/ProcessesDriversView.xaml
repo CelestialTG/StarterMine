@@ -1,0 +1,111 @@
+<UserControl x:Class="YZI.Inspector.Presentation.Views.ProcessesDriversView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+<Grid>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+        <TextBlock Text="Filter:" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <TextBox Width="280" Style="{StaticResource Input.TextBox}"
+                 Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}"
+                 ToolTip="Filter by name, path, publisher or signature"/>
+        <TextBlock Text="{Binding SummaryText}" Style="{StaticResource Text.Caption}"
+                   VerticalAlignment="Center" Margin="16,0,0,0"/>
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel>
+
+            <!-- Processes -->
+            <TextBlock Text="Processes" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,6"/>
+            <ItemsControl ItemsSource="{Binding Processes}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,6" Padding="14,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding Pid}" Style="{StaticResource Text.Mono}"/>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Body}"/>
+                                    <TextBlock Text="{Binding Path}" Style="{StaticResource Text.Mono}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Right" MaxWidth="320">
+                                    <TextBlock Text="{Binding Company}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right"/>
+                                    <TextBlock Text="{Binding Signer}" Style="{StaticResource Text.Mono}" FontSize="11" HorizontalAlignment="Right"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            
+
+            <!-- Services -->
+            <TextBlock Text="Services and drivers" Style="{StaticResource Text.SectionTitle}" Margin="16,16,0,6"/>
+            <ItemsControl ItemsSource="{Binding Services}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,6" Padding="14,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Mono}" Margin="0,0,10,0"/>
+                                        <Border Style="{StaticResource Badge.Gray}" VerticalAlignment="Center"
+                                                Visibility="{Binding IsDriver, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding KindLabel}" Style="{StaticResource Badge.Text}"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding DisplayName}" Style="{StaticResource Text.Caption}"/>
+                                    <TextBlock Text="{Binding ImagePath}" Style="{StaticResource Text.Mono}" FontSize="11"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" VerticalAlignment="Top"><Run Text="start code "/><Run Text="{Binding Start, Mode=OneWay}"/></TextBlock>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            
+
+            <!-- Startup -->
+            <TextBlock Text="Startup entries" Style="{StaticResource Text.SectionTitle}" Margin="16,16,0,6"/>
+            <ItemsControl ItemsSource="{Binding StartupEntries}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,6" Padding="14,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Body}"/>
+                                    <TextBlock Text="{Binding Location}" Style="{StaticResource Text.Mono}" FontSize="11"/>
+                                    <TextBlock Text="{Binding Command}" Style="{StaticResource Text.Mono}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Style="{StaticResource Badge.Blue}" VerticalAlignment="Top">
+                                    <TextBlock Text="{Binding Source}" Style="{StaticResource Badge.Text}"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Text.Empty}" Margin="0,10,0,0"/>
+
+        </StackPanel>
+    </ScrollViewer>
+</Grid>
+</UserControl>

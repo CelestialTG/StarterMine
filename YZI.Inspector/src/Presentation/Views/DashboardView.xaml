@@ -1,0 +1,146 @@
+<UserControl x:Class="YZI.Inspector.Presentation.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+<ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel>
+
+        <!-- Key metrics -->
+        <UniformGrid Columns="4">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Last scan" Style="{StaticResource Text.CardLabel}"/>
+                    <TextBlock Text="{Binding LastScanText}" Style="{StaticResource Text.CardValue}" FontSize="18"/>
+                    <TextBlock Text="{Binding LastScanDetails}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Objects checked" Style="{StaticResource Text.CardLabel}"/>
+                    <TextBlock Text="{Binding CheckedText}" Style="{StaticResource Text.CardValue}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Confirmed indicators" Style="{StaticResource Text.CardLabel}"/>
+                    <TextBlock Text="{Binding ConfirmedText}" Style="{StaticResource Text.CardValue}" Foreground="{StaticResource Brush.Danger}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Suspicious objects" Style="{StaticResource Text.CardLabel}"/>
+                    <TextBlock Text="{Binding SuspiciousText}" Style="{StaticResource Text.CardValue}" Foreground="{StaticResource Brush.Warning}"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <UniformGrid Columns="4">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Informational findings" Style="{StaticResource Text.CardLabel}"/>
+                    <TextBlock Text="{Binding InformationalText}" Style="{StaticResource Text.CardValue}" Foreground="{StaticResource Brush.Accent}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Application" Style="{StaticResource Text.CardLabel}"/>
+                    <TextBlock Text="{Binding AppVersion}" Style="{StaticResource Text.CardValue}" FontSize="18"/>
+                    <TextBlock Text="YZI Inspector" Style="{StaticResource Text.Caption}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                <StackPanel>
+                    <TextBlock Text="Signature database" Style="{StaticResource Text.CardLabel}"/>
+                    <TextBlock Text="{Binding RulesetStatus}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Local reports" Style="{StaticResource Text.CardLabel}"/>
+                    <TextBlock Text="{Binding ReportsMeta}" Style="{StaticResource Text.Body}" Margin="0,4,0,0"/>
+                    <Button Content="Open Reports" Style="{StaticResource Button.Secondary}" Margin="0,10,0,0"
+                            Command="{Binding OpenReportsCommand}"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- System status + action -->
+        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="System state" Style="{StaticResource Text.SectionTitle}"/>
+                    <TextBlock Text="{Binding SystemStatus}" Style="{StaticResource Text.Body}"/>
+                    <TextBlock Style="{StaticResource Text.Warning}" Margin="0,8,0,0"
+                               Text="Read-only inspection: nothing on this PC is changed, deleted or hidden by the scanner."/>
+                </StackPanel>
+                <Button Grid.Column="1" Content="＋  Start New Scan" Style="{StaticResource Button.Primary}"
+                        Command="{Binding StartNewScanCommand}" VerticalAlignment="Center" Margin="16,0,0,0" Padding="20,12"/>
+            </Grid>
+        </Border>
+
+        <!-- Recent reports -->
+        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Recent local reports" Style="{StaticResource Text.SectionTitle}"/>
+                <ItemsControl ItemsSource="{Binding RecentReports}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="80"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="#223B82F6" CornerRadius="4" Padding="4,1" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding Format}" FontSize="10" Foreground="{StaticResource Brush.Accent}" FontWeight="SemiBold"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Text.Body}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="2" Text="{Binding SizeText}" Style="{StaticResource Text.Caption}" Margin="12,0"/>
+                                <TextBlock Grid.Column="3" Text="{Binding DateText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding NoReportsText}" Style="{StaticResource Text.Empty}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Recent scans -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Scan history" Style="{StaticResource Text.SectionTitle}"/>
+                <ItemsControl ItemsSource="{Binding RecentScans}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="110"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding StartedUtc, StringFormat={}{0:dd MMM yyyy HH:mm}}" Style="{StaticResource Text.Body}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Mode}" Style="{StaticResource Text.Caption}"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Status}" Style="{StaticResource Text.Caption}"/>
+                                <StackPanel Grid.Column="3">
+                                    <TextBlock Style="{StaticResource Text.Caption}"
+                                               Text="{Binding FindingsTotal, StringFormat={}{0} finding(s)}"/>
+                                    <TextBlock Style="{StaticResource Text.Caption}" FontSize="11"
+                                               Text="{Binding ObjectsChecked, StringFormat={}{0} object(s) checked}"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="No scans recorded yet." Style="{StaticResource Text.Empty}"/>
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</ScrollViewer>
+</UserControl>

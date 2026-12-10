@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>YZI.Inspector.Presentation</RootNamespace>
+    <AssemblyName>YZI.Inspector</AssemblyName>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
+    <AssemblyTitle>YZI Inspector</AssemblyTitle>
+    <Product>YZI Inspector</Product>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Application/YZI.Inspector.Application.csproj" />
+    <ProjectReference Include="../Domain/YZI.Inspector.Domain.csproj" />
+    <ProjectReference Include="../Core/YZI.Inspector.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\app.ico" Link="assets\app.ico" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,33 @@
+<UserControl x:Class="YZI.Inspector.Presentation.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+<ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+
+        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" Style="{StaticResource Text.PageTitle}"/>
+                <TextBlock Text="{Binding Version}" Style="{StaticResource Text.SectionTitle}" Margin="0,4,0,0"/>
+                <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                <TextBlock Text="{Binding Stack}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Principles" Style="{StaticResource Text.SectionTitle}"/>
+                <TextBlock Text="{Binding Principles}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20"/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" BorderBrush="{StaticResource Brush.Warning}">
+            <StackPanel>
+                <TextBlock Text="Explicitly NOT IMPLEMENTED" Style="{StaticResource Text.SectionTitle}" Foreground="{StaticResource Brush.Warning}"/>
+                <TextBlock Text="{Binding NotImplemented}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20"/>
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</ScrollViewer>
+</UserControl>

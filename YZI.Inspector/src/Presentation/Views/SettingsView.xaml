@@ -1,0 +1,59 @@
+<UserControl x:Class="YZI.Inspector.Presentation.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+<ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+
+        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Scan behaviour" Style="{StaticResource Text.SectionTitle}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <TextBlock Text="Scan history retention (days)" Style="{StaticResource Text.Body}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBox Width="80" Style="{StaticResource Input.TextBox}" Text="{Binding ScanHistoryRetentionDays}"/>
+                </StackPanel>
+                <CheckBox Style="{StaticResource Input.CheckBox}" Margin="0,12,0,0" IsChecked="{Binding CollectEventLogs}">
+                    <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap"
+                               Text="Include Windows event log sources in Extended scans (read-only; if access fails the module reports Unavailable, never “clean”)."/>
+                </CheckBox>
+                <CheckBox Style="{StaticResource Input.CheckBox}" Margin="0,10,0,0" IsChecked="{Binding ConfirmBeforeExport}">
+                    <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap"
+                               Text="Show export preview and confirmation before writing a report."/>
+                </CheckBox>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Rule database" Style="{StaticResource Text.SectionTitle}"/>
+                <TextBlock Text="{Binding RulesetInfo}" Style="{StaticResource Text.Body}" Margin="0,6,0,0"/>
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Updates are validated (JSON schema) before replacing the local copy; a .bak backup is kept. Remote sources must be https://. With a public key configured, the detached .signature (RSA-PSS SHA-256) must verify — without a key the app warns instead of trusting silently."/>
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Content="Import rule file…" Style="{StaticResource Button.Secondary}" Command="{Binding ImportRulesCommand}" Margin="0,0,10,0"/>
+                    <Button Content="Update from source" Style="{StaticResource Button.Primary}" Command="{Binding UpdateFromSourceCommand}"/>
+                </StackPanel>
+                <TextBlock Text="Rule update source URL (https)" Style="{StaticResource Text.Caption}" Margin="0,14,0,4"/>
+                <TextBox Style="{StaticResource Input.TextBox}" Text="{Binding RuleUpdateSourceUrl, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Text="Verification public key (PEM) — optional" Style="{StaticResource Text.Caption}" Margin="0,10,0,4"/>
+                <TextBox Style="{StaticResource Input.TextBox}" Height="84" AcceptsReturn="True" TextWrapping="Wrap"
+                         VerticalContentAlignment="Top" Text="{Binding RuleUpdatePublicKeyPem, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Privacy" Style="{StaticResource Text.SectionTitle}"/>
+                <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="Everything stays on this PC: history.db, rules, reports and logs live in %LocalAppData%\YZI Inspector. No telemetry, no automatic uploads, no password, token or Steam Guard data is ever read. Reports are only sent somewhere when you explicitly choose to."/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Save settings" Style="{StaticResource Button.Primary}" Command="{Binding SaveCommand}"/>
+            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+        </StackPanel>
+
+    </StackPanel>
+</ScrollViewer>
+</UserControl>

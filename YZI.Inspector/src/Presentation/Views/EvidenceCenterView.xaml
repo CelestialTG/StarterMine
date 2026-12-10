@@ -1,0 +1,109 @@
+<UserControl x:Class="YZI.Inspector.Presentation.Views.EvidenceCenterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+<Grid>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <!-- Filters -->
+    <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,12">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Search:" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBox Grid.Column="1" Style="{StaticResource Input.TextBox}" Margin="0,0,16,0"
+                     Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Search by title, path, SHA-256, rule id or explanation"/>
+            <TextBlock Grid.Column="2" Text="Verdict:" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox Grid.Column="3" Style="{StaticResource Input.ComboBox}" Width="130" Margin="0,0,16,0"
+                      ItemsSource="{Binding VerdictFilters}" SelectedItem="{Binding VerdictFilter}"/>
+            <TextBlock Grid.Column="4" Text="Severity:" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox Grid.Column="5" Style="{StaticResource Input.ComboBox}" Width="110"
+                      ItemsSource="{Binding SeverityFilters}" SelectedItem="{Binding SeverityFilter}"/>
+        </Grid>
+    </Border>
+
+    <!-- Summary row -->
+    <Grid Grid.Row="1" Margin="0,0,0,10">
+        <TextBlock Text="{Binding SummaryText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <Button Content="Save review statuses" Style="{StaticResource Button.Secondary}"
+                    Command="{Binding SaveReviewCommand}" Padding="14,7"/>
+        </StackPanel>
+    </Grid>
+
+    <!-- Findings -->
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel>
+            <ItemsControl ItemsSource="{Binding Findings}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Title}" Style="{StaticResource Text.SectionTitle}" Margin="0,0,12,0"/>
+                                    <Border Grid.Column="1" Style="{StaticResource Badge.Blue}" VerticalAlignment="Center" Margin="0,0,6,0">
+                                        <TextBlock Text="{Binding RuleId}" Style="{StaticResource Badge.Text}"/>
+                                    </Border>
+                                    <Border Grid.Column="2" Style="{StaticResource Badge.Yellow}" VerticalAlignment="Center" Margin="0,0,6,0">
+                                        <TextBlock Text="{Binding Confidence}" Style="{StaticResource Badge.Text}"/>
+                                    </Border>
+                                    <Border Grid.Column="3" Style="{StaticResource Badge.Red}" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Severity}" Style="{StaticResource Badge.Text}"/>
+                                    </Border>
+                                </Grid>
+
+                                <TextBlock Text="{Binding Explanation}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                <TextBlock Text="{Binding Path}" Style="{StaticResource Text.Mono}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding Sha256}" Style="{StaticResource Text.Mono}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,6,0,0">
+                                    <Run Text="Verdict: "/><Run Text="{Binding Verdict, Mode=OneWay}"/>
+                                    <Run Text="   ·   Detected: "/><Run Text="{Binding DetectedUtc, Mode=OneWay, StringFormat={}{0:dd MMM yyyy HH:mm:ss}"/>
+                                </TextBlock>
+
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Review:" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox Grid.Column="1" Width="140" HorizontalAlignment="Left"
+                                              SelectedItem="{Binding ReviewStatus, Mode=TwoWay}">
+                                        <ComboBox.ItemsSource>
+                                            <x:Array Type="{x:Type sys:ReviewStatus}">
+                                                <sys:ReviewStatus>Unreviewed</sys:ReviewStatus>
+                                                <sys:ReviewStatus>Confirmed</sys:ReviewStatus>
+                                                <sys:ReviewStatus>FalsePositive</sys:ReviewStatus>
+                                                <sys:ReviewStatus>NeedsReview</sys:ReviewStatus>
+                                            </x:Array>
+                                        </ComboBox.ItemsSource>
+                                    </ComboBox>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Text.Empty}"/>
+        </StackPanel>
+    </ScrollViewer>
+</Grid>
+</UserControl>

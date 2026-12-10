@@ -1,0 +1,255 @@
+{
+  "databaseVersion": "2026.12.0",
+  "createdUtc": "2026-12-10T00:00:00+00:00",
+  "updatedUtc": "2026-12-10T00:00:00+00:00",
+  "source": "YZI Inspector built-in ruleset — manually curated from publicly available vendor information (product names, official file names, service names published by vendors).",
+  "signatureFingerprint": null,
+  "notes": "HONESTY NOTE: this database ships ZERO Rust cheat signatures. No verified, publicly documented SHA-256 hashes or file names for Rust cheat products are available to the authors, and inventing them would produce false accusations. The RustCheat category exists but is empty — the UI shows this explicitly. Remote-access and dual-use tool rules describe real, verifiable products (AnyDesk, TeamViewer, RustDesk, Parsec, Cheat Engine, x64dbg, ...); their presence alone is NEVER presented as proof of cheating. Rules may be extended through the Rules directory without recompiling the application.",
+  "rules": [
+    {
+      "id": "RA-ANYDESK-001",
+      "name": "AnyDesk remote access software",
+      "category": "RemoteAccess",
+      "description": "AnyDesk remote-control software is present (file, install path or service). Presence indicates remote-access capability only.",
+      "indicator": "FileName",
+      "severity": "Medium",
+      "confidence": "High",
+      "defaultVerdict": "Informational",
+      "minIndependentMatches": 1,
+      "conditions": [
+        { "field": "fileName", "operator": "equals", "value": "AnyDesk.exe", "signalGroup": "file" },
+        { "field": "pathContains", "operator": "contains", "value": "\\AnyDesk\\", "signalGroup": "path" },
+        { "field": "serviceName", "operator": "equals", "value": "AnyDesk", "signalGroup": "service" }
+      ],
+      "pathScopes": [],
+      "source": "Vendor product: AnyDesk (anydesk.com) — official file name AnyDesk.exe, Windows service name AnyDesk.",
+      "reliability": "verified",
+      "falsePositiveNotes": "AnyDesk is commonly used for legitimate remote support. Presence alone does not indicate cheating or misuse.",
+      "recommendation": "Confirm with the machine owner why remote-access software is installed and whether it was running during play sessions. Do not treat presence as a violation by itself."
+    },
+    {
+      "id": "RA-TEAMVIEWER-001",
+      "name": "TeamViewer remote access software",
+      "category": "RemoteAccess",
+      "description": "TeamViewer remote-control software is present (file, install path or service). Presence indicates remote-access capability only.",
+      "indicator": "FileName",
+      "severity": "Medium",
+      "confidence": "High",
+      "defaultVerdict": "Informational",
+      "minIndependentMatches": 1,
+      "conditions": [
+        { "field": "fileName", "operator": "equals", "value": "TeamViewer.exe", "signalGroup": "file" },
+        { "field": "pathContains", "operator": "contains", "value": "\\TeamViewer", "signalGroup": "path" },
+        { "field": "serviceName", "operator": "equals", "value": "TeamViewer", "signalGroup": "service" }
+      ],
+      "pathScopes": [],
+      "source": "Vendor product: TeamViewer (teamviewer.com) — official file name TeamViewer.exe, Windows service name TeamViewer.",
+      "reliability": "verified",
+      "falsePositiveNotes": "TeamViewer is a mainstream legitimate remote-support product. Presence alone does not indicate cheating or misuse.",
+      "recommendation": "Ask the owner about legitimate use (support of relatives, work). Do not treat presence as a violation by itself."
+    },
+    {
+      "id": "RA-RUSTDESK-001",
+      "name": "RustDesk remote access software",
+      "category": "RemoteAccess",
+      "description": "RustDesk remote-control software is present (file, install path or service). Note: the name contains 'Rust' but it is an unrelated open-source remote-desktop product.",
+      "indicator": "FileName",
+      "severity": "Medium",
+      "confidence": "High",
+      "defaultVerdict": "Informational",
+      "minIndependentMatches": 1,
+      "conditions": [
+        { "field": "fileName", "operator": "equals", "value": "rustdesk.exe", "signalGroup": "file" },
+        { "field": "pathContains", "operator": "contains", "value": "\\RustDesk\\", "signalGroup": "path" },
+        { "field": "serviceName", "operator": "equals", "value": "rustdesk", "signalGroup": "service" }
+      ],
+      "pathScopes": [],
+      "source": "Vendor product: RustDesk (rustdesk.com) — official file name rustdesk.exe, Windows service name rustdesk.",
+      "reliability": "verified",
+      "falsePositiveNotes": "Open-source remote desktop used for legitimate support. Do not confuse it with the Rust game or Rust cheats.",
+      "recommendation": "Confirm legitimate use with the owner. Do not treat presence as a violation by itself."
+    },
+    {
+      "id": "RA-PARSEC-001",
+      "name": "Parsec remote access / game streaming software",
+      "category": "RemoteAccess",
+      "description": "Parsec remote desktop and game-streaming software is present (file or install path).",
+      "indicator": "FileName",
+      "severity": "Low",
+      "confidence": "High",
+      "defaultVerdict": "Informational",
+      "minIndependentMatches": 1,
+      "conditions": [
+        { "field": "fileName", "operator": "equals", "value": "parsec.exe", "signalGroup": "file" },
+        { "field": "pathContains", "operator": "contains", "value": "\\Parsec\\", "signalGroup": "path" }
+      ],
+      "pathScopes": [],
+      "source": "Vendor product: Parsec (parsec.app) — official file name parsec.exe.",
+      "reliability": "verified",
+      "falsePositiveNotes": "Parsec is a popular legitimate game-streaming service. Presence alone does not indicate cheating.",
+      "recommendation": "Note for the reviewer; confirm usage context with the owner."
+    },
+    {
+      "id": "RA-CRD-001",
+      "name": "Chrome Remote Desktop",
+      "category": "RemoteAccess",
+      "description": "Google Chrome Remote Desktop host software is present (installed application entry or install path).",
+      "indicator": "Path",
+      "severity": "Medium",
+      "confidence": "High",
+      "defaultVerdict": "Informational",
+      "minIndependentMatches": 1,
+      "conditions": [
+        { "field": "displayName", "operator": "contains", "value": "Chrome Remote Desktop", "signalGroup": "uninstall" },
+        { "field": "pathContains", "operator": "contains", "value": "Chrome Remote Desktop", "signalGroup": "path" }
+      ],
+      "pathScopes": [],
+      "source": "Vendor product: Google Chrome Remote Desktop (remotedesktop.google.com) — installed-application display name.",
+      "reliability": "verified",
+      "falsePositiveNotes": "Frequently installed for legitimate family support. Presence alone does not indicate cheating.",
+      "recommendation": "Confirm legitimate use with the owner."
+    },
+    {
+      "id": "RA-VNC-001",
+      "name": "VNC-family remote access server",
+      "category": "RemoteAccess",
+      "description": "A VNC-family remote control server executable is present (winvnc, tvnserver, vncserver or UltraVNC).",
+      "indicator": "FileName",
+      "severity": "Medium",
+      "confidence": "High",
+      "defaultVerdict": "Informational",
+      "minIndependentMatches": 1,
+      "conditions": [
+        { "field": "fileName", "operator": "equals", "value": "winvnc.exe", "signalGroup": "winvnc" },
+        { "field": "fileName", "operator": "equals", "value": "tvnserver.exe", "signalGroup": "tightvnc" },
+        { "field": "fileName", "operator": "equals", "value": "vncserver.exe", "signalGroup": "vnc" },
+        { "field": "fileName", "operator": "equals", "value": "uvnc_service.exe", "signalGroup": "ultravnc" }
+      ],
+      "pathScopes": [],
+      "source": "Common VNC server executable names published by RealVNC, TightVNC, UltraVNC projects.",
+      "reliability": "verified",
+      "falsePositiveNotes": "VNC servers are standard administration tools. Presence alone does not indicate cheating.",
+      "recommendation": "Confirm legitimate use with the owner."
+    },
+    {
+      "id": "RA-MSTSC-001",
+      "name": "Built-in Windows Remote Desktop client (mstsc)",
+      "category": "RemoteAccess",
+      "description": "The built-in Windows Remote Desktop client mstsc.exe was observed running or present.",
+      "indicator": "FileName",
+      "severity": "Info",
+      "confidence": "High",
+      "defaultVerdict": "Informational",
+      "minIndependentMatches": 1,
+      "conditions": [
+        { "field": "fileName", "operator": "equals", "value": "mstsc.exe", "signalGroup": "file" }
+      ],
+      "pathScopes": [],
+      "source": "Built-in Windows component (C:\\Windows\\System32\\mstsc.exe).",
+      "reliability": "verified",
+      "falsePositiveNotes": "mstsc ships with every Windows installation. Its presence is normal and proves nothing.",
+      "recommendation": "No action. Recorded only for completeness."
+    },
+    {
+      "id": "DU-CHEATENGINE-001",
+      "name": "Cheat Engine memory-scanning tool",
+      "category": "DualUseTool",
+      "description": "Cheat Engine, a generic memory scanner/debugger, is present (file or installed application). It is a dual-use tool with many legitimate uses (single-player modding, RE research).",
+      "indicator": "FileName",
+      "severity": "Medium",
+      "confidence": "High",
+      "defaultVerdict": "Suspicious",
+      "minIndependentMatches": 1,
+      "conditions": [
+        { "field": "fileName", "operator": "equals", "value": "cheatengine-x86_64.exe", "signalGroup": "file" },
+        { "field": "displayName", "operator": "contains", "value": "Cheat Engine", "signalGroup": "uninstall" }
+      ],
+      "pathScopes": [],
+      "source": "Tool name published by the Cheat Engine project (cheatengine.org).",
+      "reliability": "verified",
+      "falsePositiveNotes": "Widely used for legitimate single-player modding and reverse-engineering study. Presence does not prove use against other players, nor that it was ever launched.",
+      "recommendation": "Ask the owner when and why it was installed; correlate with prefetch/history evidence if available. A human must decide — the scanner never decides guilt."
+    },
+    {
+      "id": "DU-X64DBG-001",
+      "name": "x64dbg user-mode debugger",
+      "category": "DualUseTool",
+      "description": "x64dbg, an open-source x64/x32 debugger used for reverse engineering, is present.",
+      "indicator": "FileName",
+      "severity": "Low",
+      "confidence": "High",
+      "defaultVerdict": "Informational",
+      "minIndependentMatches": 1,
+      "conditions": [
+        { "field": "fileName", "operator": "equals", "value": "x64dbg.exe", "signalGroup": "file" },
+        { "field": "displayName", "operator": "contains", "value": "x64dbg", "signalGroup": "uninstall" }
+      ],
+      "pathScopes": [],
+      "source": "Tool name published by the x64dbg project (x64dbg.com).",
+      "reliability": "verified",
+      "falsePositiveNotes": "Standard reverse-engineering tool used by security researchers and students.",
+      "recommendation": "Informational only unless combined with other evidence."
+    },
+    {
+      "id": "DU-DNSPY-001",
+      "name": "dnSpy .NET disassembler/decompiler",
+      "category": "DualUseTool",
+      "description": "dnSpy, a .NET assembly editor and debugger, is present.",
+      "indicator": "FileName",
+      "severity": "Low",
+      "confidence": "High",
+      "defaultVerdict": "Informational",
+      "minIndependentMatches": 1,
+      "conditions": [
+        { "field": "fileName", "operator": "equals", "value": "dnSpy.exe", "signalGroup": "file" }
+      ],
+      "pathScopes": [],
+      "source": "Tool name published by the dnSpy project (github.com/dnSpy/dnSpy).",
+      "reliability": "verified",
+      "falsePositiveNotes": "Common .NET development and research tool.",
+      "recommendation": "Informational only unless combined with other evidence."
+    },
+    {
+      "id": "DU-PROCESSHACKER-001",
+      "name": "Process Hacker / System Informer",
+      "category": "DualUseTool",
+      "description": "Process Hacker or its successor System Informer, a advanced process inspector, is present.",
+      "indicator": "FileName",
+      "severity": "Low",
+      "confidence": "High",
+      "defaultVerdict": "Informational",
+      "minIndependentMatches": 1,
+      "conditions": [
+        { "field": "fileName", "operator": "equals", "value": "processhacker.exe", "signalGroup": "file" },
+        { "field": "fileName", "operator": "equals", "value": "sysinformer.exe", "signalGroup": "file2" },
+        { "field": "displayName", "operator": "contains", "value": "System Informer", "signalGroup": "uninstall1" },
+        { "field": "displayName", "operator": "contains", "value": "Process Hacker", "signalGroup": "uninstall2" }
+      ],
+      "pathScopes": [],
+      "source": "Tool names published by Process Hacker / System Informer projects (processhacker.sourceforge.net, sysinformer.com).",
+      "reliability": "verified",
+      "falsePositiveNotes": "Legitimate system administration and debugging software.",
+      "recommendation": "Informational only unless combined with other evidence."
+    },
+    {
+      "id": "SC-RUST-UNSIGNED-EXE-001",
+      "name": "Unsigned executable inside the Rust game directory",
+      "category": "SuspiciousComponent",
+      "description": "Composite rule: an .exe file inside the Rust installation directory is not Authenticode-signed. Two independent signals must match (unsigned + executable extension).",
+      "indicator": "Composite",
+      "severity": "Medium",
+      "confidence": "Low",
+      "defaultVerdict": "Suspicious",
+      "minIndependentMatches": 2,
+      "conditions": [
+        { "field": "signatureStatus", "operator": "equals", "value": "unsigned", "signalGroup": "signature" },
+        { "field": "fileExtension", "operator": "equals", "value": ".exe", "signalGroup": "extension" }
+      ],
+      "pathScopes": ["steamapps\\common\\Rust\\"],
+      "source": "Heuristic defined by YZI Inspector (structural observation, no product-specific signature).",
+      "reliability": "community",
+      "falsePositiveNotes": "Mods, community launchers, crash reporters and self-built tools are frequently unsigned. Unsigned does not mean malicious.",
+      "recommendation": "Compute the file hash, verify the publisher manually and ask the owner what the file is for before drawing any conclusion."
+    }
+  ]
+}

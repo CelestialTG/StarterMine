@@ -1,0 +1,55 @@
+<UserControl x:Class="YZI.Inspector.Presentation.Views.SteamAccountsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+<ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel>
+
+        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Steam Inspector" Style="{StaticResource Text.SectionTitle}"/>
+                <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap"
+                           Text="Reads loginusers.vdf and appmanifest files from locally installed Steam libraries. Account names, SteamID64, library locations, last sign-in times and installed app counts — and nothing else."/>
+                <TextBlock Text="{Binding LimitationsText}" Style="{StaticResource Text.Warning}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Text.Empty}"/>
+
+        <ItemsControl ItemsSource="{Binding Accounts}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding AccountName}" Style="{StaticResource Text.SectionTitle}" Margin="0,0,12,0"/>
+                                    <Border Style="{StaticResource Badge.Blue}" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Source}" Style="{StaticResource Badge.Text}"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding SteamId64}" Style="{StaticResource Text.Mono}" Margin="0,4,0,0"/>
+                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,2,0,0">
+                                    <Run Text="Library: "/><Run Text="{Binding LibraryPath, Mode=OneWay}"/>
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,2,0,0">
+                                    <Run Text="Detected: "/><Run Text="{Binding DetectedUtc, Mode=OneWay, StringFormat={}{0:dd MMM yyyy HH:mm:ss}}"/>
+                                    <Run Text="   ·   Availability: "/><Run Text="{Binding Availability, Mode=OneWay}"/>
+                                </TextBlock>
+                            </StackPanel>
+                            <Border Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource Badge.Gray}">
+                                <TextBlock Text="Steam account" Style="{StaticResource Badge.Text}"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+    </StackPanel>
+</ScrollViewer>
+</UserControl>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>YZI.Inspector.Domain</RootNamespace>
+    <AssemblyName>YZI.Inspector.Domain</AssemblyName>
+  </PropertyGroup>
+</Project>
