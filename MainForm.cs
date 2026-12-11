@@ -305,8 +305,8 @@ internal sealed class MainForm : Form
         };
         _colorModeRadio = MakeRadio("Цветной", !_singleColorMode);
         _monoModeRadio = MakeRadio("Один цвет · без HEX", _singleColorMode);
-        _colorModeRadio.CheckedChanged += (_, _) => { if (_colorModeRadio.Checked && !_syncingMode) SwitchColorMode(false); };
-        _monoModeRadio.CheckedChanged += (_, _) => { if (_monoModeRadio.Checked && !_syncingMode) SwitchColorMode(true); };
+        _colorModeRadio.CheckedChanged += (_, _) => { if (_colorModeRadio.Checked && !_syncingMode) SetColorMode(false); };
+        _monoModeRadio.CheckedChanged += (_, _) => { if (_monoModeRadio.Checked && !_syncingMode) SetColorMode(true); };
         modePanel.Controls.Add(_colorModeRadio);
         modePanel.Controls.Add(_monoModeRadio);
         flow.Controls.Add(modePanel);
