@@ -1,0 +1,29 @@
+name: Build Rust Printer for Windows
+
+on:
+  push:
+    branches:
+      - arena/0666df06-startermine
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish self-contained Windows executable
+        run: dotnet publish RustPrinter.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: RustPrinter-win-x64
+          path: bin/Release/net8.0-windows/win-x64/publish/RustPrinter.exe
+          if-no-files-found: error
