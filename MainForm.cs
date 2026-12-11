@@ -1,6 +1,8 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Diagnostics;
+using System.Threading;
 using System.Windows.Forms;
 using System.Globalization;
 using System.Text;
@@ -49,6 +51,17 @@ internal sealed class MainForm : Form
     private string? _sourcePath;
     private Bitmap? _sourceImage;
     private bool _isClosing;
+    private bool _isPrinting;
+    private bool _registeredHotkeys;
+    private bool _hotkeyRegistrationAttempted;
+    private IntPtr _hotkeyWindowHandle;
+    private readonly List<int> _registeredHotkeyIds = [];
+    private int _calibrationStage;
+    private Point? _calibrationFirstCorner;
+    private Rectangle? _gameCanvasBounds;
+    private Rectangle? _calibratedRustWindowBounds;
+    private IntPtr _rustWindowHandle;
+    private CancellationTokenSource? _printCancellation;
 
     private DrawingSurface? _surface;
     private ComboBox? _gridSizeCombo;
@@ -68,6 +81,11 @@ internal sealed class MainForm : Form
     private Label? _coordinateLabel;
     private Label? _statusLabel;
     private Label? _boardTitle;
+    private Label? _gameCalibrationLabel;
+    private ProgressBar? _gameProgress;
+    private Button? _gameCalibrateButton;
+    private Button? _gamePrintButton;
+    private Button? _gameStopButton;
     private Button? _placeButton;
     private Button? _undoButton;
     private Button? _redoButton;
@@ -100,10 +118,70 @@ internal sealed class MainForm : Form
         FormClosing += (_, _) =>
         {
             _isClosing = true;
+            _printCancellation?.Cancel();
+            GameInput.ReleaseLeftMouse();
             SaveAutosave();
             _sourceImage?.Dispose();
             _sourceImage = null;
         };
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        _hotkeyRegistrationAttempted = true;
+        _hotkeyWindowHandle = Handle;
+        _registeredHotkeyIds.Clear();
+
+        var hotkeys = new (int Id, Keys Key)[]
+        {
+            (GameInput.HotkeyCaptureFirst, Keys.F6),
+            (GameInput.HotkeyCaptureSecond, Keys.F7),
+            (GameInput.HotkeyStopPrint, Keys.F8)
+        };
+        foreach ((int id, Keys key) in hotkeys)
+        {
+            if (GameInput.RegisterControlShiftHotkey(_hotkeyWindowHandle, id, key))
+            {
+                _registeredHotkeyIds.Add(id);
+                continue;
+            }
+
+            foreach (int registeredId in _registeredHotkeyIds)
+                GameInput.UnregisterHotKey(_hotkeyWindowHandle, registeredId);
+            _registeredHotkeyIds.Clear();
+            _hotkeyWindowHandle = IntPtr.Zero;
+            break;
+        }
+
+        _registeredHotkeys = _registeredHotkeyIds.Count == hotkeys.Length;
+        UpdateDashboard();
+    }
+
+    protected override void OnHandleDestroyed(EventArgs e)
+    {
+        _printCancellation?.Cancel();
+        GameInput.ReleaseLeftMouse();
+        if (_hotkeyWindowHandle != IntPtr.Zero)
+            foreach (int id in _registeredHotkeyIds)
+                GameInput.UnregisterHotKey(_hotkeyWindowHandle, id);
+        _registeredHotkeyIds.Clear();
+        _hotkeyWindowHandle = IntPtr.Zero;
+        _registeredHotkeys = false;
+        base.OnHandleDestroyed(e);
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == GameInput.HotkeyMessage)
+        {
+            int id = m.WParam.ToInt32();
+            if (id == GameInput.HotkeyCaptureFirst) CaptureFirstGamePixel();
+            else if (id == GameInput.HotkeyCaptureSecond) CaptureSecondGamePixel();
+            else if (id == GameInput.HotkeyStopPrint) StopGamePrint();
+            return;
+        }
+        base.WndProc(ref m);
     }
 
     private void BuildInterface()
@@ -428,6 +506,24 @@ internal sealed class MainForm : Form
         actions.Controls.Add(_clearButton);
         flow.Controls.Add(actions);
 
+        flow.Controls.Add(SectionLabel("E  /  ПЕЧАТЬ В ИГРЕ RUST", width));
+        _gameCalibrationLabel = MakeHintLabel("Поле в игре не выбрано. Открой редактирование знака.", width, 34);
+        flow.Controls.Add(_gameCalibrationLabel);
+        _gameCalibrateButton = MakeButton("Выбрать поле в Rust", width, Color.FromArgb(42, 34, 31), Color.FromArgb(240, 160, 129));
+        _gameCalibrateButton.Click += (_, _) => BeginGameCalibration();
+        flow.Controls.Add(_gameCalibrateButton);
+        _gamePrintButton = MakeButton("Начать рисовать в Rust", width, AccentColor, Color.FromArgb(28, 19, 16));
+        _gamePrintButton.Enabled = false;
+        _gamePrintButton.Click += async (_, _) => await StartGamePrintAsync();
+        flow.Controls.Add(_gamePrintButton);
+        _gameStopButton = MakeButton("СТОП  ·  Ctrl+Shift+F8", width, Color.FromArgb(48, 31, 29), Color.FromArgb(244, 142, 121));
+        _gameStopButton.Enabled = false;
+        _gameStopButton.Click += (_, _) => StopGamePrint();
+        flow.Controls.Add(_gameStopButton);
+        _gameProgress = new ProgressBar { Width = width, Height = 8, Minimum = 0, Maximum = 100, Value = 0, Style = ProgressBarStyle.Continuous, Margin = new Padding(0, 0, 0, 5) };
+        flow.Controls.Add(_gameProgress);
+        flow.Controls.Add(MakeHintLabel("Открой и очисти холст; в игре выбери оттенок и кисть 1 px. Калибровка: Ctrl+Shift+F6 в центре верхней левой клетки, затем Ctrl+Shift+F7 в центре нижней правой. Стоп: Ctrl+Shift+F8. Обычный ввод Windows, без обхода защиты.", width, 66));
+
         _statsLabel = MakeHintLabel("0 пикселей  ·  0 цветов  ·  0%", width, 24);
         flow.Controls.Add(_statsLabel);
         sidebar.Controls.Add(flow);
@@ -654,7 +750,406 @@ internal sealed class MainForm : Form
         if (_undoButton is not null) _undoButton.Enabled = _historyIndex > 0;
         if (_redoButton is not null) _redoButton.Enabled = _historyIndex >= 0 && _historyIndex < _history.Count - 1;
         if (_placeButton is not null) _placeButton.Enabled = _selectedCell.HasValue;
+        if (_gameCalibrationLabel is not null)
+        {
+            _gameCalibrationLabel.Text = !_registeredHotkeys && _hotkeyRegistrationAttempted
+                ? "Ctrl+Shift+F6/F7/F8 заняты. Закрой второй экземпляр или освободи сочетания."
+                : _calibrationStage switch
+                {
+                    1 => "В Rust наведи курсор на центр верхней левой клетки и нажми Ctrl+Shift+F6.",
+                    2 => "Наведи на центр нижней правой клетки и нажми Ctrl+Shift+F7.",
+                    _ when _gameCanvasBounds is Rectangle smallArea && (smallArea.Width < _gridSize || smallArea.Height < _gridSize) => $"Область мала для {_gridSize}×{_gridSize}; повтори калибровку.",
+                    _ when _gameCanvasBounds is Rectangle displayArea => $"Поле привязано: {displayArea.Width}×{displayArea.Height} экранных px.",
+                    _ => "Открой холст знака и выбери его поле в Rust."
+                };
+        }
+        if (_gameCalibrateButton is not null) _gameCalibrateButton.Enabled = !_isPrinting;
+        if (_gamePrintButton is not null)
+            _gamePrintButton.Enabled = !_isPrinting && _registeredHotkeys && _singleColorMode &&
+                _gameCanvasBounds is Rectangle printArea && printArea.Width >= _gridSize && printArea.Height >= _gridSize;
+        if (_gameStopButton is not null) _gameStopButton.Enabled = _isPrinting;
         RefreshCanvas();
+    }
+
+    private void BeginGameCalibration()
+    {
+        if (_isPrinting) return;
+        if (!_registeredHotkeys)
+        {
+            MessageBox.Show(this, "Не зарегистрированы Ctrl+Shift+F6/F7/F8. Закрой второй экземпляр приложения или освободи эти сочетания в другой программе.", "Горячие клавиши недоступны", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        if (!TryFindRustWindow(out IntPtr rustWindow))
+        {
+            MessageBox.Show(this, "Окно Rust не найдено. Запусти игру и открой редактирование знака.", "Rust не найден", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        _rustWindowHandle = rustWindow;
+        _calibrationFirstCorner = null;
+        _gameCanvasBounds = null;
+        _calibratedRustWindowBounds = null;
+        _calibrationStage = 1;
+        UpdateDashboard();
+        RecordActivity("Начата калибровка холста в Rust");
+        if (GameInput.IsIconic(rustWindow)) GameInput.ShowWindow(rustWindow, 9); // SW_RESTORE only if minimized
+        GameInput.SetForegroundWindow(rustWindow);
+    }
+
+    private void CaptureFirstGamePixel()
+    {
+        if (_calibrationStage != 1) return;
+        if (!TryGetForegroundRustWindow(out IntPtr foregroundWindow) || foregroundWindow != _rustWindowHandle)
+        {
+            MessageBox.Show(this, "Сначала активируй то же окно Rust, затем наведи курсор на центр верхней левой клетки и нажми Ctrl+Shift+F6.", "Калибровка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (!GameInput.TryGetCursorPosition(out Point point))
+        {
+            MessageBox.Show(this, $"Не удалось считать позицию курсора (Win32 {GameInput.LastError}).", "Калибровка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+        if (!GameInput.TryGetWindowBounds(_rustWindowHandle, out Rectangle windowBounds))
+        {
+            MessageBox.Show(this, $"Не удалось проверить размер окна Rust (Win32 {GameInput.LastError}).", "Калибровка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        _calibratedRustWindowBounds = windowBounds;
+        _calibrationFirstCorner = point;
+        _calibrationStage = 2;
+        UpdateDashboard();
+    }
+
+    private void CaptureSecondGamePixel()
+    {
+        if (_calibrationStage != 2 || _calibrationFirstCorner is not Point first) return;
+        if (!TryGetForegroundRustWindow(out IntPtr foregroundWindow) || foregroundWindow != _rustWindowHandle)
+        {
+            MessageBox.Show(this, "Верни фокус тому же окну Rust, наведи курсор на центр нижней правой клетки и нажми Ctrl+Shift+F7.", "Калибровка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (!GameInput.TryGetCursorPosition(out Point last))
+        {
+            MessageBox.Show(this, $"Не удалось считать позицию курсора (Win32 {GameInput.LastError}).", "Калибровка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+        if (_calibratedRustWindowBounds is not Rectangle originalWindowBounds ||
+            !GameInput.TryGetWindowBounds(_rustWindowHandle, out Rectangle currentWindowBounds) ||
+            originalWindowBounds != currentWindowBounds)
+        {
+            MessageBox.Show(this, "Не удалось проверить окно Rust или оно переместилось/изменило размер. Нажми «Выбрать поле в Rust» и повтори.", "Окно изменилось", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            _calibrationStage = 0;
+            _calibrationFirstCorner = null;
+            _calibratedRustWindowBounds = null;
+            UpdateDashboard();
+            return;
+        }
+        if (last.X <= first.X || last.Y <= first.Y)
+        {
+            MessageBox.Show(this, "Нижняя правая точка должна находиться правее и ниже верхней левой. Повтори Ctrl+Shift+F7.", "Неверный порядок точек", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        var anchors = Rectangle.FromLTRB(first.X, first.Y, last.X + 1, last.Y + 1);
+        if (anchors.Width < _gridSize || anchors.Height < _gridSize)
+        {
+            MessageBox.Show(this, $"Выбранная область слишком мала для сетки {_gridSize}×{_gridSize}. Укажи центры крайних клеток дальше друг от друга или уменьши сетку.", "Область слишком мала", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        _gameCanvasBounds = anchors;
+        _calibrationFirstCorner = null;
+        _calibrationStage = 0;
+        UpdateDashboard();
+        RecordActivity($"Откалибровано игровое поле: {anchors.Width}×{anchors.Height} экранных px");
+    }
+
+    private bool TryGetForegroundRustWindow(out IntPtr windowHandle)
+    {
+        windowHandle = GameInput.GetForegroundWindow();
+        return IsRustWindow(windowHandle);
+    }
+
+    private static bool TryFindRustWindow(out IntPtr windowHandle)
+    {
+        windowHandle = IntPtr.Zero;
+        Process[] processes;
+        try
+        {
+            processes = Process.GetProcesses();
+        }
+        catch
+        {
+            return false;
+        }
+
+        IntPtr candidateWindow = IntPtr.Zero;
+        foreach (Process process in processes)
+        {
+            try
+            {
+                if (candidateWindow == IntPtr.Zero && IsRustProcessName(process.ProcessName))
+                {
+                    IntPtr candidate = process.MainWindowHandle;
+                    if (candidate != IntPtr.Zero && GameInput.IsWindow(candidate))
+                        candidateWindow = candidate;
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                // The game may be closing while the process list is inspected.
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                // Some processes do not expose their main-window metadata.
+            }
+            finally
+            {
+                process.Dispose();
+            }
+        }
+
+        windowHandle = candidateWindow;
+        return candidateWindow != IntPtr.Zero;
+    }
+
+    private static bool IsRustWindow(IntPtr windowHandle)
+    {
+        if (windowHandle == IntPtr.Zero || !GameInput.IsWindow(windowHandle)) return false;
+        _ = GameInput.GetWindowThreadProcessId(windowHandle, out uint processId);
+        if (processId == 0) return false;
+        try
+        {
+            using Process process = Process.GetProcessById((int)processId);
+            return IsRustProcessName(process.ProcessName);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            return false;
+        }
+    }
+
+    private static bool IsRustProcessName(string processName)
+    {
+        return processName.StartsWith("RustClient", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(processName, "Rust", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task StartGamePrintAsync()
+    {
+        if (_isPrinting) return;
+        if (!_singleColorMode)
+        {
+            MessageBox.Show(this, "Для печати выбери режим «Один цвет» — цветной режим не отправляется в игру.", "Нужен одноцветный режим", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (!_registeredHotkeys || _gameCanvasBounds is not Rectangle anchors || !_singleColorMode)
+        {
+            MessageBox.Show(this, "Сначала зарегистрируй горячие клавиши и выбери поле в Rust.", "Нужна калибровка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (!IsRustWindow(_rustWindowHandle) ||
+            _calibratedRustWindowBounds is not Rectangle calibratedWindowBounds ||
+            !GameInput.TryGetWindowBounds(_rustWindowHandle, out Rectangle currentWindowBounds) ||
+            calibratedWindowBounds != currentWindowBounds)
+        {
+            _gameCanvasBounds = null;
+            _calibratedRustWindowBounds = null;
+            UpdateDashboard();
+            MessageBox.Show(this, "Окно Rust не найдено или оно переместилось/изменило размер. Открой игру и откалибруй поле заново.", "Повторная калибровка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        Color?[] pixels = _pixels.ToArray();
+        int gridSize = _gridSize;
+        int pointCount = pixels.Count(pixel => pixel.HasValue);
+        if (pointCount == 0)
+        {
+            MessageBox.Show(this, "На поле нет нарисованных пикселей.", "Пустой рисунок", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (anchors.Width < gridSize || anchors.Height < gridSize)
+        {
+            MessageBox.Show(this, $"Текущая сетка {gridSize}×{gridSize} больше откалиброванной области. Выбери сетку поменьше или откалибруй поле снова.", "Нужна повторная калибровка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        DialogResult answer = MessageBox.Show(this,
+            $"Будет отправлено {pointCount:N0} точек по сетке {gridSize}×{gridSize}. Цвет мастерской: #{RgbHex(_activeColor)}.\n\n" +
+            "Перед запуском открой холст нужного знака и очисти его. В Rust вручную выбери кисть 1 px и максимально близкий оттенок. Не меняй положение/масштаб окна до конца печати.\n\n" +
+            "Используется стандартный ввод мыши Windows; Ctrl+Shift+F8 немедленно останавливает процесс. Продолжить?",
+            "Печать изображения в Rust", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+        if (answer != DialogResult.Yes) return;
+
+        _isPrinting = true;
+        _printCancellation = new CancellationTokenSource();
+        CancellationToken cancellationToken = _printCancellation.Token;
+        if (_gameProgress is not null) _gameProgress.Value = 0;
+        UpdateDashboard();
+        if (_statusLabel is not null) _statusLabel.Text = $"● Подготовка · {pointCount:N0} точек";
+
+        string finalStatus = "● Готово · Rust";
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (GameInput.IsIconic(_rustWindowHandle)) GameInput.ShowWindow(_rustWindowHandle, 9); // SW_RESTORE only if minimized
+            GameInput.SetForegroundWindow(_rustWindowHandle);
+            bool hasFocus = false;
+            for (int attempt = 0; attempt < 30; attempt++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (GameInput.GetForegroundWindow() == _rustWindowHandle)
+                {
+                    hasFocus = true;
+                    break;
+                }
+                await Task.Delay(100, cancellationToken);
+            }
+            if (!hasFocus)
+                throw new InvalidOperationException("Не удалось передать фокус окну Rust. Активируй игру и повтори запуск.");
+
+            await Task.Delay(250, cancellationToken);
+            int sent = await PrintPixelsAsync(pixels, gridSize, anchors, pointCount, cancellationToken);
+            finalStatus = $"● Rust · отправлено {sent:N0} точек";
+            RecordActivity($"В Rust отправлено {sent:N0} точек · сетка {gridSize}×{gridSize}");
+        }
+        catch (OperationCanceledException)
+        {
+            finalStatus = "● Печать остановлена";
+            if (!_isClosing) RecordActivity("Печать в Rust остановлена");
+        }
+        catch (Exception exception)
+        {
+            finalStatus = "● Ошибка печати в Rust";
+            if (!_isClosing)
+            {
+                RecordActivity($"Печать в Rust прервана: {exception.Message}");
+                MessageBox.Show(this, exception.Message, "Печать остановлена", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+        finally
+        {
+            GameInput.ReleaseLeftMouse();
+            _isPrinting = false;
+            _printCancellation?.Dispose();
+            _printCancellation = null;
+            if (!_isClosing)
+            {
+                UpdateDashboard();
+                if (_statusLabel is not null) _statusLabel.Text = finalStatus;
+            }
+        }
+    }
+
+    private async Task<int> PrintPixelsAsync(Color?[] pixels, int gridSize, Rectangle anchors, int total, CancellationToken cancellationToken)
+    {
+        int sent = 0;
+        bool mouseDown = false;
+        try
+        {
+            for (int y = 0; y < gridSize; y++)
+            {
+                int x = 0;
+                while (x < gridSize)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (pixels[y * gridSize + x] is null)
+                    {
+                        x++;
+                        continue;
+                    }
+
+                    int runStart = x;
+                    int runEnd = x;
+                    while (runEnd + 1 < gridSize && pixels[y * gridSize + runEnd + 1].HasValue)
+                        runEnd++;
+
+                    EnsureRustHasFocus(cancellationToken);
+                    if (!GameInput.MovePointer(MapGamePixel(anchors, gridSize, runStart, y)))
+                        throw new InvalidOperationException($"Не удалось переместить курсор (Win32 {GameInput.LastError}). Проверь режим окна и права запуска.");
+                    await Task.Delay(16, cancellationToken);
+                    EnsureRustHasFocus(cancellationToken);
+                    if (!GameInput.PressLeftMouse())
+                        throw new InvalidOperationException($"Windows не приняла нажатие мыши (Win32 {GameInput.LastError}). Запусти программу и Rust с одинаковыми правами. Если игра блокирует синтетический ввод, обход защиты не поддерживается.");
+                    mouseDown = true;
+
+                    try
+                    {
+                        for (int drawX = runStart; drawX <= runEnd; drawX++)
+                        {
+                            if (drawX > runStart)
+                            {
+                                EnsureRustHasFocus(cancellationToken);
+                                if (!GameInput.MovePointer(MapGamePixel(anchors, gridSize, drawX, y)))
+                                    throw new InvalidOperationException($"Не удалось переместить курсор (Win32 {GameInput.LastError}). Проверь режим окна и права запуска.");
+                            }
+                            await Task.Delay(12, cancellationToken);
+                            sent++;
+                            if (sent % 16 == 0 || sent == total)
+                                UpdateGamePrintProgress(sent, total);
+                        }
+                    }
+                    finally
+                    {
+                        if (mouseDown)
+                        {
+                            GameInput.ReleaseLeftMouse();
+                            mouseDown = false;
+                        }
+                    }
+
+                    x = runEnd + 1;
+                    if (x < gridSize) await Task.Delay(12, cancellationToken);
+                }
+                UpdateGamePrintProgress(sent, total);
+            }
+            return sent;
+        }
+        finally
+        {
+            if (mouseDown) GameInput.ReleaseLeftMouse();
+        }
+    }
+
+    private void EnsureRustHasFocus(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (GameInput.GetForegroundWindow() != _rustWindowHandle)
+            throw new InvalidOperationException("Окно Rust потеряло фокус. Печать остановлена; откалибруй поле и повтори запуск.");
+    }
+
+    private static Point MapGamePixel(Rectangle anchors, int gridSize, int x, int y)
+    {
+        double xFraction = gridSize <= 1 ? 0 : x / (double)(gridSize - 1);
+        double yFraction = gridSize <= 1 ? 0 : y / (double)(gridSize - 1);
+        int screenX = (int)Math.Round(anchors.Left + (anchors.Width - 1) * xFraction, MidpointRounding.AwayFromZero);
+        int screenY = (int)Math.Round(anchors.Top + (anchors.Height - 1) * yFraction, MidpointRounding.AwayFromZero);
+        return new Point(screenX, screenY);
+    }
+
+    private void UpdateGamePrintProgress(int sent, int total)
+    {
+        if (_gameProgress is not null)
+            _gameProgress.Value = total <= 0 ? 0 : Math.Clamp((int)(sent * 100L / total), 0, 100);
+        if (_statusLabel is not null)
+            _statusLabel.Text = $"● Rust · {sent:N0}/{total:N0} точек";
+    }
+
+    private void StopGamePrint()
+    {
+        if (!_isPrinting) return;
+        _printCancellation?.Cancel();
+        GameInput.ReleaseLeftMouse();
+        if (!_isClosing && _statusLabel is not null) _statusLabel.Text = "● Останавливаю печать…";
     }
 
     private void SetTool(DrawingTool tool)
